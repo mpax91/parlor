@@ -615,6 +615,28 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;margin-right:3px;border-
 .bfset .ck input{width:20px;height:20px;accent-color:#3b5bd6}
 .bfset p{color:var(--mute);font-size:13px;margin:0;font-weight:600}
 @media (max-width:640px){.bfmodes{grid-template-columns:1fr}.bfmodeX{flex-direction:row;flex-wrap:wrap;align-items:center}.bfmode b{width:100%}.bfmode span{flex:1 1 60%}.bfmode em{margin:0;text-align:right}.bfgrid{grid-template-columns:repeat(2,1fr)}.bftop small{grid-column:2/4;text-align:left}.bfbig{font-size:52px}}
+#blocks.lt{background:#eef1f6 radial-gradient(circle,rgba(28,34,48,.1) 1px,transparent 1.6px) 0 0/22px 22px;--ink:#1c2230;--mute:#5c6577;color:#1c2230}
+#blocks.lt .round{background:#fff;border:2px solid #1c2230;color:#1c2230}
+#blocks.lt .bfboard{box-shadow:0 0 0 3px #1c2230,0 6px 0 3px #1c2230,0 18px 40px rgba(28,34,48,.18)}
+#blocks.lt .bfboard.danger{box-shadow:0 0 0 3px #f5474f,0 6px 0 3px #f5474f,0 18px 40px rgba(245,71,79,.25)}
+#blocks.lt .bfbox,#blocks.lt .bfstats div{background:#fff;border:2px solid #1c2230;box-shadow:0 3px 0 #1c2230}
+#blocks.lt .bfbox h4,#blocks.lt .bfstats span{opacity:.65}
+#blocks.lt .bfpop{text-shadow:0 2px 0 #fff,0 0 12px #fff;color:#1c2230}#blocks.lt .bfpop.big{color:#e8590c}#blocks.lt .bfpop.lv{color:#3d63f0}
+#blocks.lt .bfmsg{text-shadow:0 3px 0 #fff;color:#1c2230}
+#blocks.lt .bfover{background:rgba(238,241,246,.92)}
+#blocks.lt .bfhs,#blocks.lt .bfmore button,#blocks.lt .kpi,#blocks.lt .bfgrid div{background:#fff;border:2px solid #1c2230;box-shadow:0 3px 0 #1c2230}
+#blocks.lt .bfhs div{border-top-color:#e3e7ee}
+#blocks.lt .bfhs .me strong{color:#e8590c}
+#blocks.lt .bfstep button,#blocks.lt .bftabs button,#blocks.lt .bflv button{background:#fff;border:2px solid #1c2230;color:#1c2230}
+#blocks.lt .bftabs button.on{background:#3d63f0;color:#fff}
+#blocks.lt .bfplaybtn{background:#3d63f0;border:3px solid #1c2230;box-shadow:0 5px 0 #1c2230}
+#blocks.lt .btn{background:#fff;color:#1c2230;border:2px solid #1c2230;box-shadow:0 3px 0 #1c2230}
+#blocks.lt .btn.pri{background:#3d63f0;color:#fff}
+#blocks.lt kbd{background:#fff;border:1.5px solid #1c2230;color:#1c2230}
+#blocks.lt .bfpb{background:#ffc61a;border:2px solid #1c2230}#blocks.lt .bfrk{background:#fff;color:#1c2230;border:2px solid #1c2230}
+#blocks.lt .bfchart rect[fill="#3b5bd6"]{fill:#3d63f0}
+#blocks.lt .bftouch button{background:#fff;border:2px solid #1c2230;color:#1c2230;box-shadow:0 3px 0 #1c2230}
+#blocks.lt .bftouch button.hd{background:#3d63f0;color:#fff}
 </style>
 <section id="blocks" class="game view" hidden>
  <div class="bar">
@@ -1784,17 +1806,18 @@ Object.assign(ACH,{
 GCOL.Blockfall='#3b5bd6';
 const Blocks=(()=>{
  const W=10,H=22,VIS=20,TOP=H-VIS;
- const COL={I:'#3ccfd6',O:'#f4c84a',T:'#a77bff',S:'#5fd38a',Z:'#ff5f6d',J:'#4f86ff',L:'#ff9a3c'};
+ const DCOL={I:'#3ccfd6',O:'#f4c84a',T:'#a77bff',S:'#5fd38a',Z:'#ff5f6d',J:'#4f86ff',L:'#ff9a3c'},LCOL={I:'#1fb5d1',O:'#ffc61a',T:'#9a5cf0',S:'#3fc65f',Z:'#f5474f',J:'#3d63f0',L:'#ff8a1f'};
+ let COL=DCOL;const INK='#1c2230';
  const SH={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1],[0,0,0]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
  const rot=m=>m.map((r,i)=>r.map((_,j)=>m[m.length-1-j][i]));
  const ROT={};for(const k in SH){const a=[SH[k]];for(let i=1;i<4;i++)a.push(rot(a[i-1]));ROT[k]=a.map(m=>{const c=[];m.forEach((r,y)=>r.forEach((v,x)=>v&&c.push([x,y])));return c})}
  const KJ={'0>1':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'1>0':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'1>2':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'2>1':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'2>3':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],'3>2':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'3>0':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'0>3':[[0,0],[1,0],[1,1],[0,-2],[1,-2]]};
  const KI={'0>1':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'1>0':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'1>2':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]],'2>1':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],'2>3':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'3>2':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'3>0':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],'0>3':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]]};
  const MODES={marathon:{n:'Marathon',d:'Level up every 10 lines and survive as long as you can.'},sprint:{n:'Sprint',d:'Clear 40 lines as fast as you can.'},ultra:{n:'Ultra',d:'Score as much as you can in two minutes.'}};
- const CDEF={das:170,arr:50,sdf:20,ghost:false,grid:false,modern:false};
+ const CDEF={das:170,arr:50,sdr:12,ghost:false,grid:true,modern:false,theme:'light'};
  const SDEF={games:0,lines:0,pieces:0,quads:0,tspins:0,ms:0,best:{},top:{},hist:[]};
  const stats=()=>{const s=Object.assign({},SDEF,store.get('bfstats',{}));s.best=Object.assign({},s.best);s.top=Object.assign({marathon:[],sprint:[],ultra:[]},s.top);s.hist=s.hist||[];return s};
- let cfg=Object.assign({},CDEF,store.get('bfcfg2',{}));
+ let cfg=Object.assign({},CDEF,store.get('bfcfg3',{}));
  let g=null,raf=0,last=0,built=false,can,ctx,hc,hctx,nc,nctx,cs=30,pcs=22,dpr=1,spr={},tab='marathon',lv0=1,hudS='',prevMini='';
  const keys={left:0,right:0,down:false};let lastDir=0;
  const fmtT=ms=>{const s=Math.max(0,ms)/1000,m=Math.floor(s/60);return m+':'+(s%60).toFixed(2).padStart(5,'0')};
@@ -1822,7 +1845,7 @@ const Blocks=(()=>{
   let ts=0;
   if(cfg.modern&&c.k==='T'&&g.lastRot){const C=[[0,0],[2,0],[2,2],[0,2]].map(([a,b])=>{const X=c.x+a,Y=c.y+b;return X<0||X>=W||Y>=H||(Y>=0&&!!g.board[Y][X])});
    if(C.filter(Boolean).length>=3){const F=[[0,1],[1,2],[2,3],[3,0]][c.r];ts=(C[F[0]]&&C[F[1]])||g.lastKick===4?2:1}}
-  g.cur=null;g.pieces++;g.canHold=true;
+  g.cur=null;g.pieces++;g.canHold=true;if(keys.down)g.sdBlock=true;
   const rows=[];for(let y=0;y<H;y++)if(g.board[y].every(v=>v))rows.push(y);
   const n=rows.length,lv=g.level;let pts=0,lab='',hardC=false,b2bHit=false;
   if(ts===2){pts=[400,800,1200,1600][n];lab=n?'T-spin '+['single','double','triple'][n-1]:'T-spin';hardC=n>0}
@@ -1851,8 +1874,9 @@ const Blocks=(()=>{
   const d=heldDir();
   if(d){g.das+=dt;if(g.das>=cfg.das){if(cfg.arr<=0){while(move(d));}else{g.arrT+=dt;while(g.arrT>=cfg.arr){g.arrT-=cfg.arr;if(!move(d)){g.arrT=0;break}}}}}
   const sp=speed();
-  if(keys.down&&cfg.sdf>=99){while(fall())g.score++}
-  else{const r=keys.down?Math.max(Math.min(sp,sp/cfg.sdf),1):sp;g.grav+=dt;while(g.grav>=r){g.grav-=r;if(fall()){if(keys.down)g.score++}else{g.grav=0;break}}}
+  const sd=keys.down&&!g.sdBlock;
+  if(sd&&cfg.sdr>=99){while(fall())g.score++}
+  else{const r=sd?Math.min(sp,1000/cfg.sdr):sp;g.grav+=dt;while(g.grav>=r){g.grav-=r;if(fall()){if(sd)g.score++}else{g.grav=0;break}}}
   if(g.mode==='marathon'&&g.score>=100000)unlock('bf_100k');
   if(onGround()){g.lockT+=dt;if(g.lockT>=500)lock()}}
  function heldDir(){if(keys.left&&keys.right)return lastDir;return keys.left?-1:keys.right?1:0}
@@ -1884,11 +1908,11 @@ const Blocks=(()=>{
  const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'soft',' ':'hard',ArrowUp:'cw',x:'cw',X:'cw',z:'ccw',Z:'ccw',Control:'ccw',c:'hold',C:'hold',Shift:'hold',Escape:'pause',p:'pause',P:'pause',F1:'pause'};
  function press(a){if(!g)return;
   if(a==='left'||a==='right'){if(keys[a])return;keys[a]=1;lastDir=a==='left'?-1:1;g.das=0;g.arrT=0;if(live())move(lastDir);return}
-  if(a==='soft'){keys.down=true;return}
+  if(a==='soft'){if(!keys.down&&g){g.sdBlock=false;g.grav=0;if(live()&&fall())g.score++}keys.down=true;return}
   if(a==='pause'){g.phase==='pause'?resume():pause();return}
   if(!live())return;
   if(a==='cw')rotate(1);else if(a==='ccw')rotate(-1);else if(a==='hard')hard();else if(a==='hold')hold()}
- function release(a){if(a==='left'||a==='right'){keys[a]=0;if(g){g.das=0;g.arrT=0}}else if(a==='soft')keys.down=false}
+ function release(a){if(a==='left'||a==='right'){keys[a]=0;if(g){g.das=0;g.arrT=0}}else if(a==='soft'){keys.down=false;if(g)g.sdBlock=false}}
  function onKey(e){if($('#blocks').hidden||$('#sheetWrap').classList.contains('on')||e.metaKey||e.altKey)return;
   const ov=!$('#bfOver').hidden;
   if(ov){if(e.key==='Enter'){const b=$('#bfOver [data-enter]');if(b){e.preventDefault();b.click()}}else if(e.key==='Escape'&&g&&g.phase==='pause'){e.preventDefault();resume()}else if((e.key==='r'||e.key==='R')&&g&&g.phase!=='menu'&&g.phase!=='pause'){e.preventDefault();start()}return}
@@ -1898,7 +1922,10 @@ const Blocks=(()=>{
  /* ---------- drawing ---------- */
  function shade(h,a){const n=parseInt(h.slice(1),16),r=n>>16,gg=n>>8&255,b=n&255,t=a>0?255:0,p=Math.abs(a);return`rgb(${Math.round(r+(t-r)*p)},${Math.round(gg+(t-gg)*p)},${Math.round(b+(t-b)*p)})`}
  function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
- function sprite(k,sz){const key=k+sz;if(spr[key])return spr[key];const c=document.createElement('canvas'),n=Math.max(4,Math.round(sz*dpr));c.width=c.height=n;const x=c.getContext('2d');
+ function sprite(k,sz){const lt=cfg.theme==='light',key=k+sz+(lt?'l':'d');if(spr[key])return spr[key];const c=document.createElement('canvas'),n=Math.max(4,Math.round(sz*dpr));c.width=c.height=n;const x=c.getContext('2d');
+  if(lt){const o=Math.max(2,Math.round(n*.075)),base=COL[k];x.fillStyle=INK;x.fillRect(0,0,n,n);x.fillStyle=base;x.fillRect(o,o,n-2*o,n-2*o);
+   x.fillStyle='rgba(0,0,0,.14)';x.fillRect(o,n-o-Math.round(n*.17),n-2*o,Math.round(n*.17));x.fillStyle='rgba(0,0,0,.07)';x.fillRect(n-o-Math.round(n*.14),o,Math.round(n*.14),n-2*o);
+   x.fillStyle='rgba(255,255,255,.8)';x.fillRect(o+Math.round(n*.13),o+Math.round(n*.13),Math.round(n*.22),Math.round(n*.11));x.fillRect(o+Math.round(n*.13),o+Math.round(n*.13),Math.round(n*.11),Math.round(n*.2));spr[key]=c;return c}
   const o=Math.max(1,Math.round(n*.055)),b=Math.max(2,Math.round(n*.15)),base=COL[k],e=n-o;
   x.fillStyle='#06080d';x.fillRect(0,0,n,n);x.fillStyle=base;x.fillRect(o,o,n-2*o,n-2*o);
   x.fillStyle=shade(base,.42);x.beginPath();x.moveTo(o,o);x.lineTo(e,o);x.lineTo(e-b,o+b);x.lineTo(o+b,o+b);x.lineTo(o+b,e-b);x.lineTo(o,e);x.closePath();x.fill();
@@ -1906,13 +1933,13 @@ const Blocks=(()=>{
   const gr=x.createLinearGradient(0,o+b,0,e-b);gr.addColorStop(0,shade(base,.12));gr.addColorStop(1,base);x.fillStyle=gr;x.fillRect(o+b,o+b,n-2*(o+b),n-2*(o+b));
   spr[key]=c;return c}
  function draw(){if(!ctx||!g)return;const bw=W*cs,bh=VIS*cs;ctx.clearRect(0,0,bw,bh);
-  ctx.fillStyle='#101727';ctx.fillRect(0,0,bw,bh);
-  if(cfg.grid){ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.beginPath();for(let x=1;x<W;x++){ctx.moveTo(x*cs+.5,0);ctx.lineTo(x*cs+.5,bh)}for(let y=1;y<VIS;y++){ctx.moveTo(0,y*cs+.5);ctx.lineTo(bw,y*cs+.5)}ctx.stroke()}
+  const lt=cfg.theme==='light';ctx.fillStyle=lt?'#fbfcfe':'#101727';ctx.fillRect(0,0,bw,bh);
+  if(cfg.grid){ctx.strokeStyle=lt?'#e8ecf3':'rgba(255,255,255,.06)';ctx.lineWidth=1;ctx.beginPath();for(let x=1;x<W;x++){ctx.moveTo(x*cs+.5,0);ctx.lineTo(x*cs+.5,bh)}for(let y=1;y<VIS;y++){ctx.moveTo(0,y*cs+.5);ctx.lineTo(bw,y*cs+.5)}ctx.stroke()}
   const dead=g.phase==='over'&&g.why!=='done'&&g.why!=='time';
-  if(dead)ctx.filter='grayscale(1) brightness(.55)';
+  if(dead)ctx.filter=lt?'grayscale(1) opacity(.45)':'grayscale(1) brightness(.55)';
   let danger=false;
   for(let y=TOP;y<H;y++)for(let x=0;x<W;x++){const v=g.board[y][x];if(v){ctx.drawImage(sprite(v,cs),x*cs,(y-TOP)*cs,cs,cs);if(y<TOP+4)danger=true}}
-  if(g.clearing){const a=Math.max(0,1-g.clearT/170);for(const y of g.clearing){if(y<TOP)continue;ctx.fillStyle=`rgba(255,255,255,${.85*a})`;ctx.fillRect(0,(y-TOP)*cs,bw,cs)}}
+  if(g.clearing){const a=Math.max(0,1-g.clearT/170);for(const y of g.clearing){if(y<TOP)continue;ctx.fillStyle=lt?`rgba(255,214,64,${.9*a})`:`rgba(255,255,255,${.85*a})`;ctx.fillRect(0,(y-TOP)*cs,bw,cs)}}
   const c=g.cur;
   if(c){if(cfg.ghost&&g.phase!=='over'){let gy=c.y;while(fits(c.k,c.r,c.x,gy+1))gy++;
     if(gy!==c.y){ctx.strokeStyle=COL[c.k];ctx.lineWidth=Math.max(1.5,cs*.07);for(const[cx,cy]of ROT[c.k][c.r]){const Y=gy+cy-TOP;if(Y<0)continue;const p=cs*.12;ctx.globalAlpha=.14;ctx.fillStyle=COL[c.k];rr(ctx,(c.x+cx)*cs+p,Y*cs+p,cs-2*p,cs-2*p,cs*.14);ctx.fill();ctx.globalAlpha=.55;ctx.stroke()}ctx.globalAlpha=1}}
@@ -1933,6 +1960,7 @@ const Blocks=(()=>{
   else a=[['Time left',fmtC(120000-g.t)],['Score',num(g.score)],['Lines',g.lines]];
   const s=a.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');if(s!==hudS){hudS=s;$('#bfStats').innerHTML=s}}
  let popT=0;function pop(t,cls){const p=$('#bfPop');p.className='bfpop';void p.offsetWidth;p.textContent=t;p.className='bfpop on '+(cls||'');clearTimeout(popT);popT=setTimeout(()=>p.className='bfpop',1200)}
+ function theme(){const lt=cfg.theme==='light';COL=lt?LCOL:DCOL;$('#blocks').classList.toggle('lt',lt);const c=lt?'#eef1f6':'#0e1320';document.querySelector('meta[name=theme-color]').content=c;document.body.style.background=c;spr={};prevMini=''}
  /* ---------- layout ---------- */
  function layout(){const st=$('#bfStage');if(!st||$('#blocks').hidden)return;dpr=Math.min(3,window.devicePixelRatio||1);
   const touch=matchMedia('(pointer:coarse)').matches;$('#bfTouch').hidden=!touch;$('#bfTouch [data-a=hold]').style.visibility=cfg.modern?'':'hidden';
@@ -1984,12 +2012,13 @@ const Blocks=(()=>{
   sheet(`<h3>Settings</h3><div class="bfset">
    <label><span>Auto-repeat delay <b id="bfDasV">${cfg.das} ms</b></span><input type="range" id="bfDas" min="50" max="300" step="5" value="${cfg.das}"></label>
    <label><span>Auto-repeat speed <b id="bfArrV">${cfg.arr?cfg.arr+' ms':'Instant'}</b></span><input type="range" id="bfArr" min="0" max="100" step="5" value="${cfg.arr}"></label>
-   <label><span>Soft drop</span><select id="bfSdf">${[[10,'Gentle (10×)'],[20,'Fast (20×)'],[40,'Faster (40×)'],[99,'Instant']].map(([v,l])=>`<option value="${v}"${+cfg.sdf===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   <label><span>Soft drop speed (↓)</span><select id="bfSdf">${[[8,'Slow'],[12,'Steady'],[20,'Quick'],[40,'Very quick'],[99,'Instant']].map(([v,l])=>`<option value="${v}"${+cfg.sdr===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   <label><span>Look</span><select id="bfTheme">${[['light','Light'],['dark','Dark']].map(([v,l])=>`<option value="${v}"${cfg.theme===v?' selected':''}>${l}</option>`).join('')}</select></label>
    <label class="ck"><input type="checkbox" id="bfGhost"${cfg.ghost?' checked':''}> Ghost piece (shows where it will land)</label>
    <label class="ck"><input type="checkbox" id="bfGrid"${cfg.grid?' checked':''}> Grid lines</label>
    <label class="ck"><input type="checkbox" id="bfModern"${cfg.modern?' checked':''}> Modern extras: hold, five-piece preview, T-spin and combo scoring</label>
    <p>Auto-repeat delay is how long you hold ← or → before the piece starts sliding; speed is the gap between steps after that. Classic feel is 170 ms and 50 ms.</p></div>`,
-   [{label:'Save',pri:true,fn:()=>{cfg={das:+$('#bfDas').value,arr:+$('#bfArr').value,sdf:+$('#bfSdf').value,ghost:$('#bfGhost').checked,grid:$('#bfGrid').checked,modern:$('#bfModern').checked};store.set('bfcfg2',cfg);layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Settings saved')}},{label:'Classic defaults',fn:()=>{cfg=Object.assign({},CDEF);store.set('bfcfg2',cfg);layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Back to classic')}}]);
+   [{label:'Save',pri:true,fn:()=>{cfg={das:+$('#bfDas').value,arr:+$('#bfArr').value,sdr:+$('#bfSdf').value,theme:$('#bfTheme').value,ghost:$('#bfGhost').checked,grid:$('#bfGrid').checked,modern:$('#bfModern').checked};store.set('bfcfg3',cfg);theme();layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Settings saved')}},{label:'Classic defaults',fn:()=>{cfg=Object.assign({},CDEF);store.set('bfcfg3',cfg);theme();layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Back to classic')}}]);
   const u=()=>{$('#bfDasV').textContent=$('#bfDas').value+' ms';const a=+$('#bfArr').value;$('#bfArrV').textContent=a?a+' ms':'Instant'};$('#bfDas').oninput=u;$('#bfArr').oninput=u}
  function onOver(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='go')start(b.dataset.m);else if(a==='lv'){lv0=+b.dataset.l;store.set('bfmode',{m:store.get('bfmode',{m:'marathon'}).m,l:lv0});b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
@@ -1998,7 +2027,7 @@ const Blocks=(()=>{
   else if(a==='restart'){if(g.mode==='marathon'&&g.pieces)record('quit');start(g.mode)}
   else if(a==='quit'){const m=g.mode;g.phase='over';g.why='quit';if(m==='marathon'&&g.pieces)record('quit');tab=m;g=null;clearBoard();menu()}
   else if(a==='again')start(g.mode);else if(a==='menu'){tab=g.mode;menu()}}
- function clearBoard(){if(ctx){ctx.fillStyle='#101727';ctx.fillRect(0,0,W*cs,VIS*cs)}hctx&&hctx.clearRect(0,0,999,999);nctx&&nctx.clearRect(0,0,999,999);$('#bfStats').innerHTML='';$('#bfMeta').textContent='';hudS='';prevMini=''}
+ function clearBoard(){if(ctx){ctx.fillStyle=cfg.theme==='light'?'#fbfcfe':'#101727';ctx.fillRect(0,0,W*cs,VIS*cs)}hctx&&hctx.clearRect(0,0,999,999);nctx&&nctx.clearRect(0,0,999,999);$('#bfStats').innerHTML='';$('#bfMeta').textContent='';hudS='';prevMini=''}
  /* ---------- build ---------- */
  function build(){can=$('#bfCan');hc=$('#bfHold');nc=$('#bfNext');
   document.addEventListener('keydown',onKey);document.addEventListener('keyup',onKeyUp);
@@ -2009,7 +2038,7 @@ const Blocks=(()=>{
   addEventListener('hashchange',()=>{if(location.hash!=='#blocks')pause()});
   built=true}
  RESET.Blockfall=()=>{store.del('bfstats','bfmode');g=null;if(built&&!$('#blocks').hidden){clearBoard();menu()}};
- return{COL,show(){if(!built)build();requestAnimationFrame(()=>{layout();if(!g||g.phase==='over'){if(!g)clearBoard();menu()}else if(g.phase==='pause')overPause()})},stats,
+ return{COL:LCOL,show(){if(!built)build();theme();requestAnimationFrame(()=>{layout();if(!g||g.phase==='over'){if(!g)clearBoard();menu()}else if(g.phase==='pause')overPause()})},stats,
   fmtT}
 })();
 
