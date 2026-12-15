@@ -1814,10 +1814,10 @@ const Blocks=(()=>{
  const KJ={'0>1':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'1>0':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'1>2':[[0,0],[1,0],[1,-1],[0,2],[1,2]],'2>1':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],'2>3':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],'3>2':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'3>0':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],'0>3':[[0,0],[1,0],[1,1],[0,-2],[1,-2]]};
  const KI={'0>1':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'1>0':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'1>2':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]],'2>1':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],'2>3':[[0,0],[2,0],[-1,0],[2,1],[-1,-2]],'3>2':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'3>0':[[0,0],[1,0],[-2,0],[1,-2],[-2,1]],'0>3':[[0,0],[-1,0],[2,0],[-1,2],[2,-1]]};
  const MODES={marathon:{n:'Marathon',d:'Level up every 10 lines and survive as long as you can.'},sprint:{n:'Sprint',d:'Clear 40 lines as fast as you can.'},ultra:{n:'Ultra',d:'Score as much as you can in two minutes.'}};
- const CDEF={das:170,arr:50,sdr:12,ghost:false,grid:true,modern:false,theme:'light'};
+ const CDEF={das:170,arr:50,sdr:30,ghost:false,grid:true,modern:false,theme:'light'};
  const SDEF={games:0,lines:0,pieces:0,quads:0,tspins:0,ms:0,best:{},top:{},hist:[]};
  const stats=()=>{const s=Object.assign({},SDEF,store.get('bfstats',{}));s.best=Object.assign({},s.best);s.top=Object.assign({marathon:[],sprint:[],ultra:[]},s.top);s.hist=s.hist||[];return s};
- let cfg=Object.assign({},CDEF,store.get('bfcfg3',{}));
+ let cfg=Object.assign({},CDEF,store.get('bfcfg3',{}),{sdr:30},store.get('bfcfg4',{}));
  let g=null,raf=0,last=0,built=false,can,ctx,hc,hctx,nc,nctx,cs=30,pcs=22,dpr=1,spr={},tab='marathon',lv0=1,hudS='',prevMini='';
  const keys={left:0,right:0,down:false};let lastDir=0;
  const fmtT=ms=>{const s=Math.max(0,ms)/1000,m=Math.floor(s/60);return m+':'+(s%60).toFixed(2).padStart(5,'0')};
@@ -2011,13 +2011,13 @@ const Blocks=(()=>{
   sheet(`<h3>Settings</h3><div class="bfset">
    <label><span>Auto-repeat delay <b id="bfDasV">${cfg.das} ms</b></span><input type="range" id="bfDas" min="50" max="300" step="5" value="${cfg.das}"></label>
    <label><span>Auto-repeat speed <b id="bfArrV">${cfg.arr?cfg.arr+' ms':'Instant'}</b></span><input type="range" id="bfArr" min="0" max="100" step="5" value="${cfg.arr}"></label>
-   <label><span>Soft drop speed (↓)</span><select id="bfSdf">${[[8,'Slow'],[12,'Steady'],[20,'Quick'],[40,'Very quick'],[99,'Instant']].map(([v,l])=>`<option value="${v}"${+cfg.sdr===v?' selected':''}>${l}</option>`).join('')}</select></label>
+   <label><span>Soft drop speed (↓)</span><select id="bfSdf">${[[12,'Steady'],[20,'Quick'],[30,'Fast'],[45,'Very fast'],[99,'Instant']].map(([v,l])=>`<option value="${v}"${+cfg.sdr===v?' selected':''}>${l}</option>`).join('')}</select></label>
    <label><span>Look</span><select id="bfTheme">${[['light','Light'],['dark','Dark']].map(([v,l])=>`<option value="${v}"${cfg.theme===v?' selected':''}>${l}</option>`).join('')}</select></label>
    <label class="ck"><input type="checkbox" id="bfGhost"${cfg.ghost?' checked':''}> Ghost piece (shows where it will land)</label>
    <label class="ck"><input type="checkbox" id="bfGrid"${cfg.grid?' checked':''}> Grid lines</label>
    <label class="ck"><input type="checkbox" id="bfModern"${cfg.modern?' checked':''}> Modern extras: hold, five-piece preview, T-spin and combo scoring</label>
    <p>Auto-repeat delay is how long you hold ← or → before the piece starts sliding; speed is the gap between steps after that. Classic feel is 170 ms and 50 ms.</p></div>`,
-   [{label:'Save',pri:true,fn:()=>{cfg={das:+$('#bfDas').value,arr:+$('#bfArr').value,sdr:+$('#bfSdf').value,theme:$('#bfTheme').value,ghost:$('#bfGhost').checked,grid:$('#bfGrid').checked,modern:$('#bfModern').checked};store.set('bfcfg3',cfg);theme();layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Settings saved')}},{label:'Classic defaults',fn:()=>{cfg=Object.assign({},CDEF);store.set('bfcfg3',cfg);theme();layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Back to classic')}}]);
+   [{label:'Save',pri:true,fn:()=>{cfg={das:+$('#bfDas').value,arr:+$('#bfArr').value,sdr:+$('#bfSdf').value,theme:$('#bfTheme').value,ghost:$('#bfGhost').checked,grid:$('#bfGrid').checked,modern:$('#bfModern').checked};store.set('bfcfg4',cfg);theme();layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Settings saved')}},{label:'Classic defaults',fn:()=>{cfg=Object.assign({},CDEF);store.set('bfcfg4',cfg);theme();layout();if(!ov().hidden&&(!g||g.phase==='over'))menu();toast('Back to classic')}}]);
   const u=()=>{$('#bfDasV').textContent=$('#bfDas').value+' ms';const a=+$('#bfArr').value;$('#bfArrV').textContent=a?a+' ms':'Instant'};$('#bfDas').oninput=u;$('#bfArr').oninput=u}
  function onOver(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='go')start(b.dataset.m);else if(a==='lv'){lv0=+b.dataset.l;store.set('bfmode',{m:store.get('bfmode',{m:'marathon'}).m,l:lv0});b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
