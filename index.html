@@ -1143,6 +1143,7 @@ Object.assign(ACH,{
  pk_quads:["Hold'em",'Four of a kind','Win a showdown with quads or better'],
  pk_double:["Hold'em",'Double up','Leave a table with twice what you bought in for'],
  pk_coach:["Hold'em",'Sharp','20 coach-approved decisions in a row'],
+ pk_tour:["Hold'em",'Champion','Win a Hold\'em tournament'],
  ht_win:['Hearts','Hearts winner','Win a game of Hearts'],
  ht_dodge:['Hearts','Clean hands','Finish a round with zero points'],
  ht_moon:['Hearts','Shot the moon','Take every heart and the Queen of spades'],
@@ -1157,6 +1158,10 @@ const Poker=(()=>{
  const STAKES=[{id:'s1',name:'Neighborhood game',desc:'A friendly home game. Loose, passive players who limp, call too much and rarely fold a pair.',sb:1,bb:2,buy:100,ante:1,mix:['rec','station','rec','wild','scared'],pool:['Uncle Sal','Dave','Tina','Coach Rick','Mrs. K','Benny','Jules','Frankie','Deb','Paulie','Gina','Marty','Lou','Kathy']},
  {id:'s2',name:'Card room',desc:'Casino low stakes. Weekend players with a couple of regulars mixed in.',sb:2,bb:5,buy:500,ante:1,mix:['rec','tag','station','nit','lag'],pool:['Rosa','Dev','Hank','Lena','Theo','Priya','Gus','Ivy','Marco','June','Sol','Bea','Walt','Kit']},
  {id:'s3',name:'High roller',desc:'Sharp regulars who play solid and punish mistakes.',sb:5,bb:10,buy:1000,ante:2,mix:['tag','lag','nit','tag','maniac'],pool:['The Professor','Kat','Viktor','Mei','Duke','Sloane','Ari','Nash','Ingrid','Rafa']}];
+ const TOURS=[{id:'t1',base:'s1',name:'Neighborhood tournament',desc:'The home-game crowd, tournament style. Everyone starts with 1,500 chips; blinds go up every 8 hands until one player has them all.',fee:20,chips:1500,per:8},
+  {id:'t2',base:'s2',name:'Card room tournament',desc:'A tougher field and faster blinds, up every 6 hands.',fee:100,chips:1500,per:6}];
+ const LEVELS=[[10,20,0],[15,30,0],[25,50,0],[50,100,10],[75,150,15],[100,200,25],[150,300,25],[200,400,50],[300,600,75],[400,800,100],[600,1200,150],[800,1600,200],[1000,2000,300],[1500,3000,400],[2000,4000,500]];
+ const PAY=[.65,.35];
  const ROSTER=[['Rosa','tag'],['Dev','lag'],['Hank','nit'],['Lena','station'],['Theo','tag'],['Priya','lag'],['Gus','nit'],['Ivy','station'],['Marco','maniac'],['June','tag'],['Sol','lag'],['Bea','nit'],['Walt','station'],['Kit','tag']];
  const STY={tag:{pre:0,agg:.6,bl:.1,call:0},lag:{pre:-1.5,agg:.75,bl:.2,call:.03},nit:{pre:1.5,agg:.45,bl:.03,call:-.04},station:{pre:-3.5,agg:.12,bl:.02,call:.2,limp:.9,chase:.95,err:1.6,size:.35},maniac:{pre:-3,agg:.9,bl:.3,call:.05},
   rec:{pre:-2.5,agg:.25,bl:.05,call:.12,limp:.8,chase:.75,err:2,size:.4},wild:{pre:-3,agg:.8,bl:.35,call:.06,limp:.25,chase:.5,err:2.6,size:1.1,shove:.05},scared:{pre:.5,agg:.18,bl:.02,call:-.06,limp:.7,chase:.2,err:1.3,size:.4,fold:.35}};
@@ -1169,10 +1174,15 @@ const Poker=(()=>{
  const RN=v=>({14:'A',13:'K',12:'Q',11:'J'})[v]||String(v);
  const RNP=v=>({14:'Aces',13:'Kings',12:'Queens',11:'Jacks',10:'Tens',9:'Nines',8:'Eights',7:'Sevens',6:'Sixes',5:'Fives',4:'Fours',3:'Threes',2:'Twos'})[v];
  const B5=15**5,B4=15**4;
+ const cm=v=>D&&D.table&&D.table.tour?Math.round(v).toLocaleString('en-US'):money(v);
  let D,H=null,root,bar,built=false,timer=0,seen=new Set(),coach=null,raiseMode=false;
  const DEF={bank:2000,table:null,coach:true,ante:true,stats:{hands:0,vpip:0,pfr:0,won:0,biggest:0,dec:0,ok:0,run:0,bestRun:0,sessions:[],net:0}};
  const save=()=>store.set('poker',D);
- const T=()=>D.table, STK=()=>STAKES.find(s=>s.id===D.table.stakes), seat=p=>D.table.seats[p.i];
+ const T=()=>D.table, seat=p=>D.table.seats[p.i];
+ const lvl=t=>Math.min(Math.floor(t.tour.played/t.tour.per),LEVELS.length-1);
+ function STK(){const t=D.table;if(!t.tour)return STAKES.find(s=>s.id===t.stakes);const B=STAKES.find(s=>s.id===t.tour.base),L=LEVELS[lvl(t)];return Object.assign({},B,{id:B.id,name:t.tour.name,sb:L[0],bb:L[1],ante:L[2],buy:t.tour.chips})}
+ const alive=()=>D.table.seats.map((s,i)=>i).filter(i=>!D.table.seats[i].out);
+ const nextAlive=i=>{for(let k=1;k<=6;k++){const j=(i+k)%6;if(!D.table.seats[j].out)return j}return i};
 
  /* evaluator */
  const enc=(cat,ks)=>{let s=cat;for(let i=0;i<5;i++)s=s*15+(ks[i]||0);return s};
@@ -1221,25 +1231,35 @@ const Poker=(()=>{
  function sit(id){const S=STAKES.find(s=>s.id===id);if(D.bank<S.buy){toast('Not enough in your bankroll');return}
   D.bank-=S.buy;D.table={stakes:id,ante:D.ante,btn:Math.floor(Math.random()*6),seats:[{n:'You',you:true,stack:S.buy,c:'#fbf9f4'}],buyins:S.buy,hands:0,start:Date.now()};
   for(let i=1;i<6;i++)D.table.seats.push(newBot(i));save();H=null;render();setTimeout(startHand,350)}
- function leave(){const t=T();if(!t)return;clearTimeout(timer);const out=t.seats[0].stack;D.bank+=out;
+ function enter(id){const Tn=TOURS.find(x=>x.id===id);if(D.bank<Tn.fee){toast('Not enough in your bankroll');return}
+  D.bank-=Tn.fee;D.table={stakes:Tn.base,tour:{id,base:Tn.base,name:Tn.name,fee:Tn.fee,chips:Tn.chips,per:Tn.per,played:0,places:[],lv:0},ante:true,btn:Math.floor(Math.random()*6),seats:[{n:'You',you:true,stack:Tn.chips,c:'#fbf9f4'}],buyins:0,hands:0,start:Date.now()};
+  for(let i=1;i<6;i++){const b=newBot(i);b.stack=Tn.chips;D.table.seats.push(b)}save();H=null;render();setTimeout(startHand,350)}
+ function finishTour(place,forfeit){const t=T();if(!t||!t.tour)return;const tr=t.tour,pool=tr.fee*6,prize=Math.round((PAY[place-1]||0)*pool);D.bank+=prize;clearTimeout(timer);
+  const ts=D.tstats=Object.assign({played:0,wins:0,cashes:0,best:0,net:0,hist:[]},D.tstats||{});ts.played++;if(place===1){ts.wins++;unlock('pk_tour')}if(prize)ts.cashes++;ts.best=ts.best?Math.min(ts.best,place):place;ts.net+=prize-tr.fee;
+  ts.hist.unshift({d:Date.now(),id:tr.id,place,prize,fee:tr.fee,h:t.hands});ts.hist=ts.hist.slice(0,30);
+  const ord=['','1st','2nd','3rd','4th','5th','6th'][place];D.table=null;const hh=H;H=null;coach=null;save();render();buzz(place===1?[20,60,20,60,20]:15);
+  sheet(`<h3>${place===1?'You won the tournament!':forfeit?'You left the tournament':`You finished ${ord}`}</h3><p>${tr.name} · ${t.hands} hands · ${prize?`You won <b>${money(prize)}</b> on a ${money(tr.fee)} entry.`:`No prize this time; ${money(tr.fee)} entry.`}</p><p>Bankroll ${money(D.bank)}.</p>`,[{label:'Play another',pri:true,fn:()=>enter(tr.id)},{label:'Back to lobby'}])}
+ function leave(){const t=T();if(!t)return;if(t.tour){const place=alive().length;return finishTour(place,true)}clearTimeout(timer);const out=t.seats[0].stack;D.bank+=out;
   D.stats.sessions.unshift({d:Date.now(),st:t.stakes,in:t.buyins,out,h:t.hands});D.stats.sessions=D.stats.sessions.slice(0,20);D.stats.net+=out-t.buyins;
-  if(out>=t.buyins*2&&t.hands>0)unlock('pk_double');D.table=null;H=null;coach=null;save();render();toast(`Cashed out ${money(out)} · ${out-t.buyins>=0?'+':''}${money(out-t.buyins)}`)}
- function rebuyPrompt(){const S=STK();const acts=[];if(D.bank>=S.buy)acts.push({label:`Rebuy for ${money(S.buy)}`,pri:true,fn:()=>{D.bank-=S.buy;T().seats[0].stack=S.buy;T().buyins+=S.buy;save();startHand()}});
-  acts.push({label:'Leave the table',fn:leave});sheet(`<h3>You're out of chips</h3><p>Bankroll ${money(D.bank)}.</p>`,acts)}
+  if(out>=t.buyins*2&&t.hands>0)unlock('pk_double');D.table=null;H=null;coach=null;save();render();toast(`Cashed out ${cm(out)} · ${out-t.buyins>=0?'+':''}${cm(out-t.buyins)}`)}
+ function rebuyPrompt(){const S=STK();const acts=[];if(D.bank>=S.buy)acts.push({label:`Rebuy for ${cm(S.buy)}`,pri:true,fn:()=>{D.bank-=S.buy;T().seats[0].stack=S.buy;T().buyins+=S.buy;save();startHand()}});
+  acts.push({label:'Leave the table',fn:leave});sheet(`<h3>You're out of chips</h3><p>Bankroll ${cm(D.bank)}.</p>`,acts)}
 
  const live=()=>H.ps.filter(p=>!p.folded), canAct=()=>H.ps.filter(p=>!p.folded&&!p.allin), pTot=()=>H.ps.reduce((s,p)=>s+p.total,0);
  const posOf=i=>POS[(i-T().btn+6)%6];
  function put(p,a){const s=seat(p);a=Math.max(0,Math.min(a,s.stack));s.stack-=a;p.bet+=a;p.total+=a;if(!s.stack)p.allin=true;return a}
  function startHand(){const t=T();if(!t)return;clearTimeout(timer);const S=STK();
-  t.seats.forEach((s,i)=>{if(!s.you&&s.stack<S.bb*4){const nb=newBot(i);t.seats[i]=nb;toast(`${nb.n} sits down`)}});
-  if(t.seats[0].stack<=0){render();rebuyPrompt();return}
-  t.btn=(t.btn+1)%6;t.hands++;
+  if(t.tour&&t.seats[0].out)return;
+  if(t.tour){const L=lvl(t);if(L!==t.tour.lv){t.tour.lv=L;toast(`Blinds up · ${cm(S.sb)}/${cm(S.bb)}${S.ante?' · ante '+cm(S.ante):''}`)}t.tour.played++}
+  else t.seats.forEach((s,i)=>{if(!s.you&&s.stack<S.bb*4){const nb=newBot(i);t.seats[i]=nb;toast(`${nb.n} sits down`)}});
+  if(t.seats[0].stack<=0&&!t.tour){render();rebuyPrompt();return}
+  t.btn=nextAlive(t.btn);t.hands++;const AL=alive(),hu=AL.length===2;
   const deck=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-  H={no:t.hands,deck,board:[],street:0,maxBet:0,minRaise:S.bb,raises:0,phase:'play',decisions:[],msg:'',ps:t.seats.map((s,i)=>({i,hole:[],bet:0,total:0,folded:false,allin:false,acted:false,last:'',show:!!s.you,win:0}))};
-  if(t.ante)H.ps.forEach(p=>{const s=seat(p),a=Math.min(S.ante,s.stack);s.stack-=a;p.total+=a;if(!s.stack)p.allin=true});
-  const sb=H.ps[(t.btn+1)%6],bb=H.ps[(t.btn+2)%6];put(sb,S.sb);sb.last='SB';put(bb,S.bb);bb.last='BB';H.maxBet=S.bb;
-  for(let r=0;r<2;r++)for(let k=1;k<=6;k++)H.ps[(t.btn+k)%6].hole.push(H.deck.pop());
-  H.to=(t.btn+3)%6;coach=null;raiseMode=false;save();render();timer=setTimeout(loop,700)}
+  H={no:t.hands,deck,board:[],street:0,maxBet:0,minRaise:S.bb,raises:0,phase:'play',decisions:[],msg:'',ps:t.seats.map((s,i)=>({i,hole:[],bet:0,total:0,folded:!!s.out,allin:false,acted:false,last:s.out?'Out':'',show:!!s.you,win:0,out:!!s.out}))};
+  if(t.ante&&S.ante)H.ps.forEach(p=>{if(p.out)return;const s=seat(p),a=Math.min(S.ante,s.stack);s.stack-=a;p.total+=a;p.last='Ante '+cm(a);if(!s.stack)p.allin=true});
+  const sbi=hu?t.btn:nextAlive(t.btn),bbi=nextAlive(sbi);const sb=H.ps[sbi],bb=H.ps[bbi];put(sb,S.sb);sb.last='SB';put(bb,S.bb);bb.last='BB';H.maxBet=S.bb;
+  for(let r=0;r<2;r++)for(let k=1;k<=6;k++){const p=H.ps[(t.btn+k)%6];if(!p.out)p.hole.push(H.deck.pop())}
+  H.to=nextAlive(bbi);coach=null;raiseMode=false;save();render();timer=setTimeout(loop,700)}
  function roundDone(){const a=canAct();if(!a.length)return true;if(a.length===1&&live().length>1&&a[0].bet>=H.maxBet)return true;return a.every(p=>p.acted&&p.bet===H.maxBet)}
  function loop(){clearTimeout(timer);if(!H||H.phase!=='play')return;
   if(live().length===1)return settle();
@@ -1270,11 +1290,16 @@ const Poker=(()=>{
   H.ps.forEach(p=>{seat(p).stack+=won[p.i];p.win=won[p.i]-p.total});
   const winners=H.ps.filter(p=>won[p.i]>p.total||(won[p.i]>0&&!p.folded&&L.length===1));
   const top=winners.sort((a,b)=>won[b.i]-won[a.i])[0];
-  if(top){const nm=seat(top).you?'You win':`${seat(top).n} wins`;H.msg=`${nm} ${money(won[top.i])}${show?' · '+hname(top.score):''}${winners.length>1&&show?' · split pot':''}`}
-  H.ps.forEach(p=>{if(won[p.i]>0&&!p.folded)p.last=won[p.i]>=p.total?'Wins '+money(won[p.i]):p.last});
+  if(top){const nm=seat(top).you?'You win':`${seat(top).n} wins`;H.msg=`${nm} ${cm(won[top.i])}${show?' · '+hname(top.score):''}${winners.length>1&&show?' · split pot':''}`}
+  H.ps.forEach(p=>{if(won[p.i]>0&&!p.folded)p.last=won[p.i]>=p.total?'Wins '+cm(won[p.i]):p.last});
   const me=H.ps[0],st=D.stats;st.hands++;
   if(won[0]>me.total&&!me.folded){st.won++;st.biggest=Math.max(st.biggest,won[0]);unlock('pk_first');if(won[0]>=STK().bb*100)unlock('pk_big');if(show&&Math.floor(me.score/B5)>=7)unlock('pk_quads')}
-  H.won=won;H.phase='done';H.wait=false;raiseMode=false;save();render();if(won[0]>me.total)buzz([12,40,12])}
+  H.won=won;H.phase='done';H.wait=false;raiseMode=false;
+  const t=T();if(t.tour){const bust=t.seats.map((s,i)=>i).filter(i=>!t.seats[i].out&&t.seats[i].stack<=0);
+   bust.forEach(i=>{t.seats[i].out=true;if(i)toast(`${t.seats[i].n} is out`)});
+   if(t.seats[0].out){const place=alive().length+1;save();render();setTimeout(()=>finishTour(place),1600);return}
+   if(alive().length===1){save();render();setTimeout(()=>finishTour(1),1600);return}}
+  save();render();if(won[0]>me.total)buzz([12,40,12])}
 
  /* bots */
  function botAct(p){const s=seat(p),S=Object.assign({limp:.1,chase:.3,err:.6,size:.66,shove:0,fold:0},STY[s.st]||STY.tag),B=STK().bb,toCall=H.maxBet-p.bet,pot=pTot(),opp=live().length-1,r=Math.random();
@@ -1317,7 +1342,7 @@ const Poker=(()=>{
   else{eq0=equity(p.hole,H.board,opp,700);const disc={s1:.95,s2:.9,s3:.85}[S.id]||.85;const eq=toCall?eq0*disc:eq0;po=toCall?toCall/(pot+toCall):0;
    const made=myHand(p.hole,H.board),dr=draws(p.hole,H.board);
    const base=`You have ${made.charAt(0).toLowerCase()+made.slice(1)}${dr?' plus a '+dr:''}: about ${pctf(eq0)} to win against ${opp} opponent${opp>1?'s':''}${toCall?' with random cards, less against someone who just bet':''}.`;
-   if(toCall){const odds=` Calling ${money(toCall)} to win ${money(pot+toCall)} needs ${pctf(po)}.`;
+   if(toCall){const odds=` Calling ${cm(toCall)} to win ${cm(pot+toCall)} needs ${pctf(po)}.`;
     if(eq>=.7){rec='raise';good=['raise','call'];why=base+odds+' You\'re a big favorite. Raise to get more money in.'}
     else if(eq>=po){rec='call';good=['call'];if(eq>=.55)good.push('raise');why=base+odds+' The price is right, so calling is profitable.'}
     else{rec='fold';good=['fold'];if(po-eq<.04)good.push('call');why=base+odds+(po-eq<.04?' It\'s close; a call is defensible.':' You aren\'t getting the price. Folding saves money.')}}
@@ -1341,24 +1366,27 @@ const Poker=(()=>{
   sheet(`<h3>Hand review</h3><p>You were on ${POSN[pos]}. ${H.msg}.</p><div class="rvc">${me.hole.map(c=>mk(c)).join('')}<span style="width:10px"></span>${H.board.map(c=>mk(c)).join('')}</div><div class="adv">${holeAdvice(me.hole)}</div>${rows||'<p>No decisions this hand.</p>'}`,[{label:'Next hand',pri:true,fn:startHand},{label:'Close'}])}
 
  /* render */
- function lobby(){const s=D.stats;return`<div class="lob"><div><h3>Pick a table</h3><p class="lsub">Six-handed no-limit against five bots, each with their own style. Bankroll <b>${money(D.bank)}</b></p>
-  <div class="stakes">${STAKES.map((S,i)=>`<button class="stake" data-sit="${S.id}" ${D.bank<S.buy?'disabled':''}><span class="sk1"><b>${S.name}</b><i>${'●'.repeat(i+1)}${'○'.repeat(2-i)}</i></span><span class="sk2">${S.desc}</span><span class="sk3">${money(S.sb)}/${money(S.bb)} blinds · buy-in ${money(S.buy)}</span></button>`).join('')}</div>
-  <div class="srow lrow">Antes<button class="sw${D.ante?' on':''}" data-a="ante" aria-label="Toggle antes"></button></div>
+ function lobby(){const s=D.stats;return`<div class="lob"><div><h3>Pick a table</h3><p class="lsub">Six-handed no-limit against five bots, each with their own style. Bankroll <b>${cm(D.bank)}</b></p>
+  <div class="stakes">${STAKES.map((S,i)=>`<button class="stake" data-sit="${S.id}" ${D.bank<S.buy?'disabled':''}><span class="sk1"><b>${S.name}</b><i>${'●'.repeat(i+1)}${'○'.repeat(2-i)}</i></span><span class="sk2">${S.desc}</span><span class="sk3">${cm(S.sb)}/${cm(S.bb)} blinds · buy-in ${cm(S.buy)}</span></button>`).join('')}</div>
+  <h3 style="margin-top:22px">Tournaments</h3><p class="lsub">Six players, one winner. Blinds rise as you go; top two get paid.</p>
+  <div class="stakes">${TOURS.map((Tn,i)=>`<button class="stake" data-tour="${Tn.id}" ${D.bank<Tn.fee?'disabled':''}><span class="sk1"><b>${Tn.name}</b><i>${'●'.repeat(i+1)}${'○'.repeat(2-i)}</i></span><span class="sk2">${Tn.desc}</span><span class="sk3">Entry ${money(Tn.fee)} · 1st ${money(Tn.fee*6*PAY[0])} · 2nd ${money(Tn.fee*6*PAY[1])}</span></button>`).join('')}</div>
+  ${(()=>{const ts=D.tstats;return ts&&ts.played?`<div class="kpis">${[[ts.played,'Tournaments'],[ts.wins,'Wins'],[ts.cashes,'Cashes'],[['','1st','2nd','3rd','4th','5th','6th'][ts.best]||'—','Best finish'],[(ts.net>=0?'+':'')+money(ts.net),'Net']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`:''})()}
+  <div class="srow lrow" style="margin-top:18px">Antes in cash games<button class="sw${D.ante?' on':''}" data-a="ante" aria-label="Toggle antes"></button></div>
   <div class="srow lrow">Coach<button class="sw${D.coach?' on':''}" data-a="coach" aria-label="Toggle coach"></button></div>
-  <div class="kpis">${[[s.hands,'Hands'],[s.won,'Pots won'],[s.hands?pctf(s.vpip/s.hands):'—','Played (VPIP)'],[s.dec?pctf(s.ok/s.dec):'—','Coach accuracy'],[(s.net>=0?'+':'')+money(s.net),'Net, all sessions']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="kpis">${[[s.hands,'Hands'],[s.won,'Pots won'],[s.hands?pctf(s.vpip/s.hands):'—','Played (VPIP)'],[s.dec?pctf(s.ok/s.dec):'—','Coach accuracy'],[(s.net>=0?'+':'')+cm(s.net),'Net, all sessions']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   ${D.bank<200?'<button class="btn" style="width:100%;margin-top:16px" data-a="fresh">Reset bankroll to $2,000</button>':''}</div></div>`}
  function render(){if(!root)return;const t=T();
-  if(!t){$('#pkBank').textContent=money(D.bank);$('#pkHudL').textContent='Bankroll';$('#pkMeta').textContent='Lobby';root.innerHTML=lobby();bar.innerHTML='';return}
-  const S=STK();$('#pkBank').textContent=money(t.seats[0].stack);$('#pkHudL').textContent='Your stack';$('#pkMeta').textContent=`${S.name||''} · ${money(S.sb)}/${money(S.bb)}${t.ante?' · antes':''}`;
+  if(!t){$('#pkBank').textContent=cm(D.bank);$('#pkHudL').textContent='Bankroll';$('#pkMeta').textContent='Lobby';root.innerHTML=lobby();bar.innerHTML='';return}
+  const S=STK();$('#pkBank').textContent=cm(t.seats[0].stack);$('#pkHudL').textContent='Your stack';$('#pkMeta').textContent=t.tour?`${t.tour.name.replace(' tournament','')} · Level ${lvl(t)+1} · ${cm(S.sb)}/${cm(S.bb)}${S.ante?' · ante '+cm(S.ante):''} · ${alive().length} left`:`${S.name||''} · ${cm(S.sb)}/${cm(S.bb)}${t.ante?' · antes':''}`;$('#pkHudL').textContent=t.tour?'Your chips':'Your stack';
   if(!H){root.innerHTML=`<div class="pmsg" style="top:40%">Seats are filling</div>`;bar.innerHTML=`<div class="rowb" style="grid-template-columns:1fr;width:min(100%,560px)"><button class="btn pri" data-a="next">Deal</button></div>`;return}
   const key=(p,k)=>'h'+H.no+'-'+p.i+'-'+k,cd=(c,dn,kk)=>{const n=!seen.has(kk);seen.add(kk);return mk(c,dn,n)};
   const seats=H.ps.slice(1).map(p=>{const s=seat(p),on=H.phase==='play'&&H.to===p.i;const lt=p.last||(p.bet?'':'');
-   return`<div class="seat s${p.i}${p.folded?' fo':''}${on?' on':''}"><div class="hc">${p.folded&&!p.show?'':p.hole.map((c,k)=>cd(c,!p.show,key(p,k))).join('')}</div><div class="av" style="--c:${s.c}">${s.n[0]}${t.btn===p.i?'<i class="dbtn">D</i>':''}</div><div class="nm">${s.n}</div><div class="sk">${money(s.stack)}</div>${lt||p.bet?`<div class="lt${p.win>0&&H.phase==='done'?' w':''}">${lt}${p.bet&&H.phase==='play'?' '+money(p.bet):''}</div>`:''}</div>`}).join('');
+   return`<div class="seat s${p.i}${p.folded?' fo':''}${on?' on':''}"><div class="hc">${p.folded&&!p.show?'':p.hole.map((c,k)=>cd(c,!p.show,key(p,k))).join('')}</div><div class="av" style="--c:${s.c}">${s.n[0]}${t.btn===p.i?'<i class="dbtn">D</i>':''}</div><div class="nm">${s.n}</div><div class="sk">${cm(s.stack)}</div>${lt||p.bet?`<div class="lt${p.win>0&&H.phase==='done'?' w':''}">${lt}${p.bet&&H.phase==='play'?' '+cm(p.bet):''}</div>`:''}</div>`}).join('');
   const me=H.ps[0],ms=t.seats[0],pot=pTot();
   const board=[0,1,2,3,4].map(i=>H.board[i]!=null?cd(H.board[i],false,'b'+H.no+'-'+i):'<div class="bslot"></div>').join('');
-  const mine=`<div class="me${H.phase==='play'&&H.to===0?' on':''}"><div class="mine">${me.hole.map((c,k)=>cd(c,false,key(me,k))).join('')}</div><div class="mi"><div class="av" style="--c:#fbf9f4;width:34px;height:34px;font-size:16px">Y${t.btn===0?'<i class="dbtn">D</i>':''}</div><div class="sk">${money(ms.stack)}</div>${me.last||me.bet?`<div class="lt${me.win>0&&H.phase==='done'?' w':''}">${me.last}${me.bet&&H.phase==='play'?' '+money(me.bet):''}</div>`:''}</div></div>`;
+  const mine=`<div class="me${H.phase==='play'&&H.to===0?' on':''}"><div class="mine">${me.hole.map((c,k)=>cd(c,false,key(me,k))).join('')}</div><div class="mi"><div class="av" style="--c:#fbf9f4;width:34px;height:34px;font-size:16px">Y${t.btn===0?'<i class="dbtn">D</i>':''}</div><div class="sk">${cm(ms.stack)}</div>${me.last||me.bet?`<div class="lt${me.win>0&&H.phase==='done'?' w':''}">${me.last}${me.bet&&H.phase==='play'?' '+cm(me.bet):''}</div>`:''}</div></div>`;
   const handNow=H.board.length>=3&&!me.folded&&H.phase!=='done'?`<div class="pmsg" style="font-size:15px;opacity:.7;top:${H.phase==='done'?'63%':'57%'}">${myHand(me.hole,H.board)}</div>`:'';
-  root.innerHTML=`${seats}<div class="pot">${pot?'Pot '+money(pot):''}</div><div class="board">${board}</div>${H.phase==='done'?`<div class="pmsg">${H.msg}</div>`:''}${handNow}${mine}`;
+  root.innerHTML=`${seats}<div class="pot">${pot?'Pot '+cm(pot):''}</div><div class="board">${board}</div>${H.phase==='done'?`<div class="pmsg">${H.msg}</div>`:''}${handNow}${mine}`;
   let b='';
   if(coach&&D.coach)b+=`<div class="coach ${coach.kind}"><div class="ic">${coach.kind==='ok'?'✓':'✕'}</div><div><b>${coach.title}</b> ${coach.sub?`<span style="opacity:.7">${coach.sub}</span>`:''}<p>${coach.why}</p></div><small>${coach.lab} · Coach ${D.stats.dec?pctf(D.stats.ok/D.stats.dec):'—'}</small></div>`;
   if(H.phase==='done')b+=`<div class="rowb"><button class="btn ghost" data-a="review">Review hand</button><button class="btn pri" data-a="next">Next hand</button></div>`;
@@ -1366,23 +1394,23 @@ const Poker=(()=>{
    if(raiseMode){const minTo=Math.min(H.maxBet+H.minRaise,me.bet+stk),maxTo=me.bet+stk,P=pot+toCall,B=S.bb;
     let o=H.street===0&&H.maxBet<=B?[['2.5×',B*2.5],['3×',B*3],['4×',B*4],['Pot',H.maxBet+P],['All-in',maxTo]]:[['Min',minTo],['½ pot',H.maxBet+P*.5],['¾ pot',H.maxBet+P*.75],['Pot',H.maxBet+P],['All-in',maxTo]];
     o=o.map(([l,v])=>[l,Math.max(minTo,Math.min(maxTo,Math.round(v)))]).filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i);
-    b+=`<div class="sizes" style="grid-template-columns:repeat(${o.length},minmax(0,1fr))">${o.map(([l,v])=>`<button class="btn" data-to="${v}"><small>${l}</small>${money(v)}</button>`).join('')}</div><button class="hintl" data-a="back">Back</button>`}
-   else b+=`<div class="acts3">${toCall?'<button class="btn" data-a="fold">Fold</button>':''}<button class="btn pri" data-a="call">${toCall?(toCall>=stk?'All-in '+money(stk):'Call '+money(toCall)):'Check'}</button>${stk>toCall?`<button class="btn pri" data-a="raise">${H.maxBet?'Raise':'Bet'}</button>`:''}</div>`}
+    b+=`<div class="sizes" style="grid-template-columns:repeat(${o.length},minmax(0,1fr))">${o.map(([l,v])=>`<button class="btn" data-to="${v}"><small>${l}</small>${cm(v)}</button>`).join('')}</div><button class="hintl" data-a="back">Back</button>`}
+   else b+=`<div class="acts3">${toCall?'<button class="btn" data-a="fold">Fold</button>':''}<button class="btn pri" data-a="call">${toCall?(toCall>=stk?'All-in '+cm(stk):'Call '+cm(toCall)):'Check'}</button>${stk>toCall?`<button class="btn pri" data-a="raise">${H.maxBet?'Raise':'Bet'}</button>`:''}</div>`}
   else b+=`<div class="pwait">${me.folded?'Folded · the hand plays out':H.ps[H.to]&&!seat(H.ps[H.to]).you?seat(H.ps[H.to]).n+' to act':'Dealing'}</div>`;
   bar.innerHTML=b}
 
  function menu(){const t=T(),s=D.stats;const canLeave=!H||H.phase==='done'||H.ps[0].folded;
   const html=`<h3>Hold'em</h3><div class="srow">Coach<button class="sw${D.coach?' on':''}" id="pkSw" aria-label="Toggle coach"></button></div>
-  <div class="srow"><span>Bankroll</span><span>${money(D.bank)}${t?' + '+money(t.seats[0].stack)+' at the table':''}</span></div>
+  <div class="srow"><span>Bankroll</span><span>${money(D.bank)}${t&&!t.tour?' + '+money(t.seats[0].stack)+' at the table':''}</span></div>
   <div class="srow"><span>Coach accuracy</span><span>${s.dec?pctf(s.ok/s.dec):'—'} · best streak ${s.bestRun}</span></div>
   <div class="srow"><span>Played / raised preflop</span><span>${s.hands?pctf(s.vpip/s.hands)+' / '+pctf(s.pfr/s.hands):'—'}</span></div>`;
-  const acts=[];if(t)acts.push({label:canLeave?`Leave table · cash out ${money(t.seats[0].stack)}`:'Finish or fold this hand to leave',fn:canLeave?leave:null});
+  const acts=[];if(t)acts.push({label:!canLeave?'Finish or fold this hand to leave':t.tour?'Leave tournament (forfeit)':`Leave table · cash out ${cm(t.seats[0].stack)}`,fn:canLeave?leave:null});
   if(!t)acts.push({label:'Reset bankroll to $2,000',fn:()=>sheet('<h3>Reset bankroll?</h3><p>Your bankroll goes back to $2,000. Stats and achievements stay.</p>',[{label:'Reset',pri:true,fn:()=>{D.bank=2000;save();render()}},{label:'Cancel'}])});
   acts.push({label:"Reset Hold'em history",fn:()=>{if(T()&&H&&H.phase==='play'&&!H.ps[0].folded){toast('Finish this hand first');return}askReset("Hold'em")}});acts.push({label:'Done',pri:true});sheet(html,acts);$('#pkSw').onclick=e=>{D.coach=!D.coach;e.currentTarget.classList.toggle('on',D.coach);save();render()}}
 
  function build(){root=$('#pkRoot');bar=$('#pkBar');D=Object.assign({},DEF,store.get('poker',{}));D.stats=Object.assign({},DEF.stats,D.stats||{});if(!D.anteV){D.ante=true;D.anteV=1}
   const click=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-   if(b.dataset.sit)return sit(b.dataset.sit);if(b.dataset.to)return you('raise',+b.dataset.to);
+   if(b.dataset.sit)return sit(b.dataset.sit);if(b.dataset.tour)return enter(b.dataset.tour);if(b.dataset.to)return you('raise',+b.dataset.to);
    const a=b.dataset.a;if(a==='fold')you('fold');else if(a==='call')you(H.maxBet-H.ps[0].bet?'call':'check');else if(a==='raise'){raiseMode=true;render()}else if(a==='back'){raiseMode=false;render()}
    else if(a==='next')startHand();else if(a==='review')review();else if(a==='ante'){D.ante=!D.ante;save();render()}else if(a==='coach'){D.coach=!D.coach;save();render()}else if(a==='fresh'){D.bank=2000;save();render()}};
   root.addEventListener('click',click);bar.addEventListener('click',click);$('#pkMenu').onclick=menu;built=true}
