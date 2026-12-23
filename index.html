@@ -25,6 +25,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 [hidden]{display:none!important}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.kpis.solk{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:8px}.kpis.solk .kpi{padding:10px 12px}.kpis.solk .kpi b{font-size:22px}.kpis.solk .kpi span{font-size:11.5px}
+.solstrip{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 4px}.solstrip i{width:14px;height:22px;border-radius:4px;background:rgba(255,255,255,.14)}.solstrip i.w{background:#4cd07a}
+.solcap{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.6}.solh{margin:16px 0 6px;font:800 11px Manrope;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
 </style>
 </head>
 <body>
@@ -894,7 +897,8 @@ const Sol=(()=>{
  function deal(seed){const r=rng(seed);const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   const down=[],up=[];let k=0;for(let c=0;c<7;c++){down[c]=[];for(let j=0;j<c;j++)down[c].push(d[k++]);up[c]=[d[k++]]}
   return{seed,down,up,stock:d.slice(28),waste:[],F:[[],[],[],[]],raw:0,moves:0,recycles:0,undos:0,hist:[],won:false,counted:false}}
- const stats=()=>Object.assign({plays:0,wins:0,best:0,streak:0,bestStreak:0,top:[]},store.get('sol',{}));
+ const stats=()=>{const S=Object.assign({plays:0,wins:0,best:0,streak:0,bestStreak:0,top:[],hist:[],fastest:0,fewest:0,sumScore:0,sumMoves:0,sumTime:0,clean:0,pure:0},store.get('sol',{}));S.hist=S.hist||[];return S};
+ const fmtD=ms=>{const t=Math.round((ms||0)/1000),m=Math.floor(t/60);return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+':'+String(t%60).padStart(2,'0')};
  const score=()=>Math.max(0,st.raw-st.undos*P.undo);
  const add=n=>{st.raw=Math.max(0,st.raw+n)};
  const save=()=>store.set('solgame',st);
@@ -902,7 +906,7 @@ const Sol=(()=>{
  function push(){st.hist.push(snap());if(st.hist.length>200)st.hist.shift()}
 
  function newGame(){
-  if(st&&st.moves>0&&!st.won){const S=stats();S.streak=0;store.set('sol',S)}
+  if(st&&st.moves>0&&!st.won){const S=stats();S.streak=0;S.hist.unshift({w:0,m:st.moves,f:st.F.reduce((a,f)=>a+f.length,0),t:st.t||0,n:st.no,d:Date.now()});S.hist=S.hist.slice(0,100);store.set('sol',S)}
   const pl=store.get('solplayed',[]);let idx=0;for(let t=0;t<60;t++){idx=Math.floor(Math.random()*SEEDS.length);if(!pl.includes(idx))break}
   pl.push(idx);store.set('solplayed',pl.slice(-150));
   st=deal(SEEDS[idx]);st.no=idx+1;finishing=false;save();render(true)}
@@ -913,10 +917,11 @@ const Sol=(()=>{
   for(let s=0;s<4;s++)mk('f'+s,'','A');for(let i=0;i<7;i++)mk('t'+i,'','');
   for(let c=0;c<52;c++){const e=document.createElement('div');e.className='card'+(isRed(c)?' r':'');e.dataset.c=c;e.innerHTML=face(c);board.appendChild(e);els[c]=e}
   const solRO=new ResizeObserver(()=>{if(st)render(true)});solRO.observe(board);
+  setInterval(()=>{if(st&&!st.won&&st.moves>0&&!document.hidden&&!$('#solitaire').hidden){st.t=(st.t||0)+1000;if(st.t%10000===0)save()}},1000);
   board.addEventListener('pointerdown',pdown);board.addEventListener('pointermove',pmove);board.addEventListener('pointerup',pup);board.addEventListener('pointercancel',pup);
   $('#solNew').onclick=()=>{if(st&&st.moves>0&&!st.won)sheet('<h3>Start a new deal?</h3><p>This one will count as unfinished and reset your win streak.</p>',[{label:'New deal',pri:true,fn:newGame},{label:'Keep playing'}]);else newGame()};
   $('#solUndo').onclick=undo;$('#solFinish').onclick=finish;
-  $('#solMenu').onclick=()=>{const S=stats();sheet(`<h3>Solitaire</h3><p>Draw one, unlimited passes, no timer. Every deal can be won.</p><div class="srow"><span>+10</span><span>Card to a foundation</span></div><div class="srow"><span>+5</span><span>Waste to tableau, or a card turned over</span></div><div class="srow"><span>−15</span><span>Foundation back to tableau</span></div><div class="srow"><span>−100</span><span>Recycling the deck</span></div><div class="srow"><span>−10</span><span>Each undo</span></div><div class="srow"><span>Record</span><span>${S.wins} wins · best ${S.best||'—'}</span></div>`,[{label:'Reset Solitaire history',fn:()=>askReset('Solitaire')},{label:'Done',pri:true}])};
+  $('#solMenu').onclick=()=>{const S=stats();sheet(`<h3>Solitaire</h3><p>Draw one, unlimited passes, no timer. Every deal can be won.</p><div class="srow"><span>+10</span><span>Card to a foundation</span></div><div class="srow"><span>+5</span><span>Waste to tableau, or a card turned over</span></div><div class="srow"><span>−15</span><span>Foundation back to tableau</span></div><div class="srow"><span>−100</span><span>Recycling the deck</span></div><div class="srow"><span>−10</span><span>Each undo</span></div><div class="srow"><span>Record</span><span>${S.wins} wins · best ${S.best||'—'}</span></div>`,[{label:'Your stats',pri:true,fn:()=>setTimeout(statsSheet,50)},{label:'Reset Solitaire history',fn:()=>askReset('Solitaire')},{label:'Done'}])};
   built=true}
 
  function layout(){const W=board.clientWidth,H=board.clientHeight;const gap=W<520?2:Math.max(3,Math.round(W*.009));
@@ -953,7 +958,7 @@ const Sol=(()=>{
  function legal(s,d){const cs=cardsOf(s),c=cs[0];if(c==null)return false;
   if(d.t==='f')return s.t!=='f'&&cs.length===1&&st.F[su(c)].length===rk(c)-1;
   if(s.t==='t'&&s.i===d.j)return false;const top=st.up[d.j].at(-1);
-  if(top==null)return!st.down[d.j].length&&rk(c)===13&&!(s.t==='t'&&s.idx===0&&!st.down[s.i].length);
+  if(top==null)return!st.down[d.j].length&&rk(c)===13;
   return isRed(c)!==isRed(top)&&rk(top)===rk(c)+1}
  function tryMove(s,d){if(!legal(s,d))return false;push();
   const cs=s.t==='t'?st.up[s.i].splice(s.idx):s.t==='w'?[st.waste.pop()]:[st.F[s.s].pop()];
@@ -975,12 +980,20 @@ const Sol=(()=>{
    if(!best){finishing=false;hud();return}tryMove(best.s,{t:'f'});setTimeout(step,95)};step()}
  function undo(){if(!st.hist.length||finishing||st.won)return;Object.assign(st,JSON.parse(st.hist.pop()));st.undos++;save();render()}
 
+ function statsHTML(S){const L=S.hist.slice(0,30).reverse(),wr=S.plays?Math.round(S.wins/S.plays*100):0,last=S.hist.slice(0,20),lw=last.filter(h=>h.w).length;
+  const kp=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  const strip=L.length?`<div class="solstrip">${L.map(h=>`<i class="${h.w?'w':'l'}" title="${h.w?'Won · '+h.s:'Unfinished · '+h.f+'/52 home'}"></i>`).join('')}</div><div class="solcap"><span>Last ${L.length} game${L.length===1?'':'s'}, oldest first</span><span>${last.length?`${lw} of last ${last.length} won`:''}</span></div>`:'';
+  return`<div class="kpis solk">${kp(S.plays?wr+'%':'—','Win rate')}${kp(S.wins,'Wins')}${kp(S.plays,'Games')}${kp(S.streak,'Current streak')}${kp(S.bestStreak,'Best streak')}${kp(S.best||'—','Best score')}${kp(S.wins?Math.round(S.sumScore/S.wins):'—','Avg win score')}${kp(S.fastest?fmtD(S.fastest):'—','Fastest win')}${kp(S.fewest||'—','Fewest moves')}${kp(S.wins&&S.sumTime?fmtD(S.sumTime/S.wins):'—','Avg win time')}${kp(S.clean,'No-recycle wins')}${kp(S.pure,'No-undo wins')}</div>
+  ${strip}<h4 class="solh">Best wins</h4><div class="top">${S.top.length?S.top.map((t,i)=>`<div><em>#${i+1}</em><strong>${t.s}</strong><small>${t.m} moves${t.t?' · '+fmtD(t.t):''}${t.u?` · ${t.u} undo${t.u>1?'s':''}`:' · no undos'}${t.r?` · ${t.r} recycle${t.r>1?'s':''}`:''} · ${fmtDate(t.d)}</small></div>`).join(''):'<p class="empty">Win a deal to start your top ten.</p>'}</div>`}
+ function statsSheet(){sheet(`<h3>Solitaire stats</h3>${statsHTML(stats())}`,[{label:'Done',pri:true}])}
  function win(){st.won=true;const S=stats(),sc=score();S.wins++;S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);const prevBest=S.best;S.best=Math.max(S.best,sc);
-  S.top.push({s:sc,d:Date.now(),r:st.recycles,u:st.undos,m:st.moves,n:st.no});S.top.sort((a,b)=>b.s-a.s);S.top=S.top.slice(0,10);store.set('sol',S);
+  const tm=st.t||0;S.sumScore+=sc;S.sumMoves+=st.moves;S.sumTime+=tm;if(tm&&(!S.fastest||tm<S.fastest))S.fastest=tm;if(!S.fewest||st.moves<S.fewest)S.fewest=st.moves;if(!st.recycles)S.clean++;if(!st.undos)S.pure++;
+  S.hist.unshift({w:1,s:sc,m:st.moves,t:tm,r:st.recycles,u:st.undos,n:st.no,d:Date.now()});S.hist=S.hist.slice(0,100);
+  S.top.push({s:sc,d:Date.now(),r:st.recycles,u:st.undos,m:st.moves,t:tm,n:st.no});S.top.sort((a,b)=>b.s-a.s);S.top=S.top.slice(0,10);store.set('sol',S);
   const rank=S.top.findIndex(t=>t.s===sc&&t.n===st.no)+1;
   unlock('sol_first');if(!st.recycles)unlock('sol_clean');if(!st.undos)unlock('sol_pure');if(sc>=600)unlock('sol_600');if(sc>=700)unlock('sol_700');if(S.streak>=5)unlock('sol_streak');if(S.wins>=10)unlock('sol_10');
   buzz([20,60,20]);
-  setTimeout(()=>sheet(`<h3>${sc>prevBest&&prevBest?'New personal best':'Solved'}</h3><div class="big">${sc}</div><p>${rank?'#'+rank+' on your all-time board · ':''}${st.moves} moves · ${st.recycles} recycle${st.recycles===1?'':'s'} · ${st.undos} undo${st.undos===1?'':'s'}</p>`,
+  setTimeout(()=>sheet(`<h3>${sc>prevBest&&prevBest?'New personal best':'Solved'}</h3><div class="big">${sc}</div><p>${rank?'#'+rank+' on your all-time board · ':''}${st.moves} moves · ${fmtD(st.t)} · ${st.recycles} recycle${st.recycles===1?'':'s'} · ${st.undos} undo${st.undos===1?'':'s'}</p><p>${S.wins} wins from ${S.plays} games (${Math.round(S.wins/Math.max(1,S.plays)*100)}%) · streak ${S.streak}</p>`,
    [{label:'Next deal',pri:true,fn:newGame},{label:'See records',fn:()=>location.hash='records'}]),650)}
 
  /* input */
@@ -1006,12 +1019,13 @@ const Sol=(()=>{
   if(top&&l.t!=='f'&&tryMove(l,{t:'f'}))return;
   const start=l.t==='t'?l.i+1:0,order=[...Array(7)].map((_,k)=>(start+k)%7);
   for(const j of order)if(st.up[j].length&&tryMove(l,{t:'t',j}))return;
-  for(const j of order)if(!st.up[j].length&&tryMove(l,{t:'t',j}))return;
+  const lone=l.t==='t'&&l.idx===0&&!st.down[l.i].length;
+  for(let j=0;j<7;j++)if(!st.up[j].length&&!st.down[j].length&&!(lone&&j>l.i)&&tryMove(l,{t:'t',j}))return;
   const c=cardsOf(l)[0];const e=els[c];e.classList.remove('nope');void e.offsetWidth;e.classList.add('nope')}
 
  RESET.Solitaire=()=>{store.del('sol','solgame','solplayed');st=null;finishing=false;if(built&&!$('#solitaire').hidden)Sol.show()};
  return{show(){if(!built)build();if(!st){st=store.get('solgame',null);if(!st||!st.down){newGame();return}}requestAnimationFrame(()=>render(true))},
-  stats,inProgress:()=>{const g=st||store.get('solgame',null);return g&&g.moves>0&&!g.won}}
+  stats,statsHTML,inProgress:()=>{const g=st||store.get('solgame',null);return g&&g.moves>0&&!g.won}}
 })();
 
 /* ================= BLACKJACK ================= */
@@ -2421,8 +2435,7 @@ function records(){const S=Sol.stats(),B=BJ.stats(),bs=BJ.state(),A=store.get('a
  const achs=g=>Object.entries(ACH).filter(([,a])=>a[0]===g).map(([id,a])=>`<div class="ach${A[id]?' got':''}" style="--c:${GCOL[g]}"><div class="m">${A[id]?'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':'<svg class="i" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>'}</div><div><b>${a[1]}</b><span>${a[2]}${A[id]?' · '+fmtDate(A[id]):''}</span></div></div>`).join('');
  $('#recBody').innerHTML=`
  <section class="rsec" style="--c:${GCOL.Solitaire}"><h3><i></i>Solitaire</h3>
-  <div class="kpis">${kp(S.best||'—','Best score')}${kp(S.wins,'Wins')}${kp(S.streak,'Current streak')}${kp(S.bestStreak,'Best streak')}${kp(S.plays,'Games started')}</div>
-  <div class="top">${S.top.length?S.top.map((t,i)=>`<div><em>#${i+1}</em><strong>${t.s}</strong><small>Deal ${String(t.n).padStart(3,'0')} · ${t.r}R · ${t.u}U · ${fmtDate(t.d)}</small></div>`).join(''):'<p class="empty">Win a deal to start your top ten.</p>'}</div>
+  ${Sol.statsHTML(S)}
  </section>
  <section class="rsec" style="--c:${GCOL.Blackjack}"><h3><i></i>Blackjack</h3>
   <div class="kpis">${kp(money(bs.bank),'Bankroll')}${kp(money(B.peak),'Peak bankroll')}${kp(B.hands,'Hands played')}${kp(B.hands?Math.round(B.wins/B.hands*100)+'%':'—','Hands won')}${kp(B.bjs,'Blackjacks')}${kp(B.dec?Math.round(B.ok/B.dec*100)+'%':'—','Coach accuracy')}${kp(B.bestRun,'Best book streak')}${kp(money(B.biggest),'Biggest win')}</div>
