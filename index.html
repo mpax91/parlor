@@ -830,6 +830,90 @@ kbd{display:inline-block;min-width:22px;padding:2px 6px;margin-right:3px;border-
  </div>
  <div class="bpstage" id="bpStage"><canvas id="bpCan"></canvas><div class="bpov" id="bpOv" hidden></div></div>
 </section>
+<!-- BALL KNOWER -->
+<style>
+#ball{--felt:#0e0e1a;background:radial-gradient(120% 60% at 50% 0%,#1a1b3a 0%,#0e0e1a 60%);color:#f1f2ff}
+#bkRoot{flex:1;min-height:0;overflow:auto;padding:14px 16px calc(28px + var(--sab));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}
+.bklead{font-size:15.5px;line-height:1.45;color:#c4c7ea;font-weight:600;margin:4px 0 16px}
+.bkd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:16px 18px;border-radius:18px;background:linear-gradient(120deg,#3b2f8f,#6a3fb5 60%,#b0477a);color:#fff;margin-bottom:10px}
+.bkd b{display:block;font:600 22px/1.1 var(--disp)}.bkd span span{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:3px}
+.bkd i{font-style:normal;background:#ffd27a;color:#1d1505;font-weight:800;padding:10px 16px;border-radius:14px}
+.bkm{width:100%;padding:13px;border-radius:14px;background:rgba(255,255,255,.07);color:#f1f2ff;font-weight:800;margin-top:4px}
+.bkk{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:16px}
+.bkk div{background:#15162d;border:1px solid #262a52;border-radius:14px;padding:12px 10px}.bkk b{display:block;font:600 24px/1 var(--disp)}.bkk span{font-size:11.5px;font-weight:700;opacity:.65}
+.bkhint{font-size:13px;color:#a9acd6;font-weight:600;line-height:1.45;margin:12px 0 0}
+.bkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#ball .btn.wide{width:100%;margin-top:12px}
+#ball .btn{background:#1d1f40;color:#fff;border:1px solid #2e3266}#ball .btn.pri{background:#ffd27a;color:#1d1505;border:none}
+.rev{margin-top:14px;padding:14px 16px;border-radius:16px;background:#15162d;border:1.5px solid #262a52;text-align:center}
+.rev.w{border-color:#4cd07a;background:rgba(76,208,122,.1)}.rev.l{border-color:#ff8c7a55}
+.rev small{display:block;font:800 10.5px Manrope;letter-spacing:.14em;text-transform:uppercase;opacity:.7}.rev b{display:block;font:600 28px/1.15 var(--disp);margin:4px 0}
+.rev span,.rev em{display:block;font-size:13px;font-weight:600;opacity:.8;font-style:normal;margin-top:3px;line-height:1.4}
+/* autocomplete */
+.bkac{position:relative;margin-top:12px}
+.bkac input{width:100%;height:52px;border-radius:14px;border:1.5px solid #343872;background:#15162d;color:#fff;font:700 16px Manrope;padding:0 16px;box-sizing:border-box;outline:none}
+.bkac input:focus{border-color:#ffd27a}
+.bkdd{position:absolute;left:0;right:0;top:56px;z-index:5;background:#1b1d3d;border:1px solid #343872;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.bkdd[hidden]{display:none}
+.bkdd button{display:block;width:100%;text-align:left;padding:10px 14px;color:#fff;border-bottom:1px solid rgba(255,255,255,.06)}
+.bkdd button.on,.bkdd button:hover{background:#2a2d5c}.bkdd b{display:block;font-size:15px}.bkdd span{font-size:12px;opacity:.65;font-weight:600}
+/* mystery */
+.myst{display:grid;gap:6px}
+.mhd,.mc6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.mhd span{font:800 9.5px Manrope;letter-spacing:.1em;text-align:center;opacity:.55}
+.mg .mn{font:700 13px Manrope;margin:2px 0 3px;opacity:.9;min-height:14px}
+.mc6 span{min-height:42px;display:grid;place-items:center;border-radius:10px;background:#1b1d3d;font:800 12.5px/1.1 Manrope;text-align:center;padding:2px;border:1px solid #2a2e5c;overflow:hidden}
+.mc6 span.g{background:#2e9b5a;border-color:#4cd07a}.mc6 span.y{background:#a4801f;border-color:#e6b93c}
+.mg.e .mc6 span{background:rgba(255,255,255,.03);border-style:dashed}
+/* grid */
+.grid3{display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:6px}
+.gh{display:grid;place-items:center;text-align:center;font:800 12px/1.2 Manrope;padding:8px 4px;border-radius:12px;background:#15162d;min-height:48px}
+.gh.t{background:linear-gradient(150deg,var(--tc),#141428);font-size:13px}.gh.r{min-height:auto}
+.gcell{aspect-ratio:1;border-radius:14px;background:#15162d;border:1.5px dashed #343872;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px;text-align:center}
+.gcell.sel{border:2px solid #ffd27a;background:#211e36}.gcell.f{border:1.5px solid #4cd07a;background:rgba(76,208,122,.12)}
+.gcell b{font-size:12.5px;line-height:1.15}.gcell small{font-size:10.5px;opacity:.65;font-weight:700;margin-top:2px}
+.gq{margin-top:14px}.gq p{font:700 15px Manrope;margin:0}.gq p span{color:#ffd27a;margin:0 4px}
+/* journeyman */
+.jst{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.js{position:relative;border-radius:12px;padding:14px 12px 8px;background:linear-gradient(150deg,var(--tc),#141428);min-width:78px}
+.js i{position:absolute;top:4px;left:7px;font:800 9px Manrope;font-style:normal;opacity:.6}.js b{display:block;font:700 14px Manrope}.js span{font-size:12px;font-weight:700;opacity:.8}
+.jst em{font-style:normal;opacity:.4;font-weight:800}
+.jh{display:grid;gap:6px;margin-top:14px}.jh span{padding:10px 12px;border-radius:12px;background:#15162d;font-size:13.5px;font-weight:600}.jh .lk{opacity:.45;border:1px dashed #343872;background:none}
+.jm{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.jm span{padding:6px 10px;border-radius:10px;background:rgba(255,95,109,.12);color:#ff9aa3;font-weight:700;font-size:13px}
+/* higher lower */
+.hlq{font:600 16px Manrope;text-align:center;margin:0 0 12px}.hlq b{color:#ffd27a}
+.hlp{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.hlb{padding:0;border-radius:18px;color:#fff}
+.hl{border-radius:18px;padding:16px 12px;background:linear-gradient(160deg,var(--tc),#141428 80%);border:1px solid rgba(255,255,255,.12);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.hl small{font-size:11.5px;font-weight:700;opacity:.8}.hl b{font:700 16px/1.15 Manrope}.hl em{font:600 34px/1 var(--disp);font-style:normal;color:#ffd27a;margin-top:4px}.hl em.hid{opacity:.5}.hl span{font-size:11px;font-weight:700;opacity:.65}
+.vs{font:800 12px Manrope;opacity:.5}
+/* stat match */
+.smc{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.smn,.sml{display:grid;gap:6px;align-content:start}
+.smp,.sms{position:relative;text-align:left;padding:10px;border-radius:12px;background:#15162d;border:1.5px solid #262a52;color:#fff;min-height:58px}
+.smp{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 55%,#141428),#141428)}
+.smp b{display:block;font-size:13px;line-height:1.15}.smp small{font-size:11px;opacity:.7;font-weight:700}
+.smp i,.sms i{position:absolute;top:6px;right:8px;font:800 11px Manrope;font-style:normal;color:#ffd27a}
+.sms i{position:static;margin-right:6px}.sms span{font-size:12.5px;font-weight:700}.sms small{display:block;font-size:11px;opacity:.7;font-weight:700;margin-top:2px}
+.smp.sel{border-color:#ffd27a;box-shadow:0 0 0 3px rgba(255,210,122,.2)}.smp.pr,.sms.tk{opacity:.75}
+.smp.ok{border-color:#4cd07a;opacity:1}.smp.no{border-color:#ff5f6d;opacity:1}
+/* reel rush */
+.rrm{display:grid;grid-template-columns:.8fr 1fr 1.2fr;gap:6px}
+.rrc{border-radius:16px;background:#15162d;border:1px solid #262a52;padding:10px;min-height:76px}
+.rrc small{font:800 10px Manrope;opacity:.55}.rrv{font:600 19px/1.15 var(--disp);margin-top:6px}
+.rrc.spin .rrv{animation:rl .09s linear infinite}
+.rrs{display:flex;align-items:center;gap:6px;margin:12px 0}.rrs i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);opacity:.35;font-weight:800}.rrs i.x{background:#ff5f6d;opacity:1}.rrs b{margin-left:auto;font:600 20px var(--disp)}
+@media(max-width:420px){.mc6 span{font-size:11px;min-height:38px}.grid3{grid-template-columns:.75fr 1fr 1fr 1fr;gap:4px}.gh{font-size:10.5px}.gh.t{font-size:11.5px}}
+</style>
+<section id="ball" class="game view" hidden>
+ <div class="bar">
+  <a class="round" href="#" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h2><span id="bkTitle">Ball knower</span><span class="meta" id="bkMeta"></span></h2>
+  <div class="hud"><b id="bkHud"></b><span id="bkHudL"></span></div>
+  <button class="round" id="bkMenu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+ </div>
+ <div id="bkRoot"></div>
+</section>
 
 <!-- RECORDS -->
 <style>
@@ -2512,6 +2596,168 @@ const Pop=(()=>{
  return{show(){if(!built)build();requestAnimationFrame(()=>{layout();if(!g||g.phase==='over'){if(!g)newGame();menu()}})},stats,PAL}
 })();
 
+/* ================= BALL KNOWER (NFL puzzle games) ================= */
+Object.assign(ACH,{
+ bk_myst:['Ball knower','Who’s that guy','Solve a Mystery Player'],
+ bk_myst2:['Ball knower','Instant recall','Solve a Mystery Player in two guesses or fewer'],
+ bk_grid:['Ball knower','Immaculate','Fill all nine squares of an NFL Grid'],
+ bk_jour:['Ball knower','Well traveled','Name a journeyman on the first try'],
+ bk_hilo:['Ball knower','Head to head','Get a streak of 10 in Higher or Lower'],
+ bk_match:['Ball knower','Perfect match','Match all five stat lines'],
+ bk_reel:['Ball knower','Reel deal','Score 10 in Reel Rush'],
+});
+GCOL['Ball knower']='#3d4bb8';
+const Ball=(()=>{
+ const GAMES={mystery:{n:'Mystery Player',s:'Guess the player in six tries'},grid:{n:'NFL Grid',s:'Name a player for all nine squares'},journey:{n:'Journeyman',s:'Every team he played for. Name him.'},hilo:{n:'Higher or Lower',s:'Two players, one stat. Who had more?'},statmatch:{n:'Stat Match',s:'Match five players to five stat lines'},reelrush:{n:'Reel Rush',s:'Spin a season, team and stat. Name the leader.'}};
+ const OFF=['QB','RB','WR','TE'],PN={QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',DL:'Pass rusher',LB:'Linebacker',DB:'Defensive back'};
+ const CAT=[{k:'py',l:'Passing yards',p:['QB'],v:s=>s[0],min:3500},{k:'pt',l:'Passing TDs',p:['QB'],v:s=>s[1],min:25},{k:'ry',l:'Rushing yards',p:['RB'],v:s=>s[0],min:1000},{k:'rt',l:'Rushing TDs',p:['RB'],v:s=>s[1],min:9},
+  {k:'rc',l:'Receptions',p:['WR','TE'],v:s=>s[0],min:80},{k:'yd',l:'Receiving yards',p:['WR','TE'],v:s=>s[1],min:1000},{k:'td',l:'Receiving TDs',p:['WR','TE'],v:s=>s[2],min:8},
+  {k:'sk',l:'Sacks',p:['DL','LB'],v:(s,p)=>p==='DL'?s[0]:s[1],min:9},{k:'in',l:'Interceptions',p:['DB'],v:s=>s[0],min:5}];
+ let D=null,loading=null,root,built=false,mode=null,G=null;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+ function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+ function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ const pick=(R,a)=>a[Math.floor(R()*a.length)];
+ const shuf=(R,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const today=()=>dKey(new Date());
+ const st=g=>Object.assign({played:0,wins:0,streak:0,best:0,daily:{}},store.get('bk:'+g,{}));
+ const save=(g,s)=>store.set('bk:'+g,s);
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+ const TC={'49ers':'#aa0000','Bears':'#0b162a','Bengals':'#fb4f14','Bills':'#00338d','Broncos':'#fb4f14','Browns':'#311d00','Buccaneers':'#d50a0a','Cardinals':'#97233f','Chargers':'#0080c6','Chiefs':'#e31837','Colts':'#002c5f','Commanders':'#5a1414','Cowboys':'#041e42','Dolphins':'#008e97','Eagles':'#004c54','Falcons':'#a71930','Giants':'#0b2265','Jaguars':'#006778','Jets':'#125740','Lions':'#0076b6','Packers':'#203731','Panthers':'#0085ca','Patriots':'#002244','Raiders':'#000000','Rams':'#003594','Ravens':'#241773','Saints':'#9f8958','Seahawks':'#002244','Steelers':'#ffb612','Texans':'#03202f','Titans':'#4b92db','Vikings':'#4f2683'};
+ const tc=f=>TC[f]||'#333';
+ /* ---------- data ---------- */
+ async function load(){if(D)return D;if(!loading)loading=fetch('ps_nfl.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+   const tf=j.teams.map(t=>t[2]),tn=j.teams.map(t=>t[1]),P=j.pos;const by=new Map();
+   for(const r of j.rows){const p=P[r[3]];if(p==='HC')continue;const side=OFF.includes(p)?'o':'d';const k=r[0]+'|'+side;let c=by.get(k);if(!c){c={id:k,n:j.names[r[0]],rows:[]};by.set(k,c)}c.rows.push({y:r[1],fr:tf[r[2]],tn:tn[r[2]],p,rt:r[4],s:r.slice(5)})}
+   const C=[];for(const c of by.values()){c.rows.sort((a,b)=>a.y-b.y);const pc={},fc={};c.rows.forEach(x=>{pc[x.p]=(pc[x.p]||0)+1;fc[x.fr]=(fc[x.fr]||0)+1});
+    c.pos=Object.entries(pc).sort((a,b)=>b[1]-a[1])[0][0];c.first=c.rows[0].y;c.last=c.rows.at(-1).y;c.ns=new Set(c.rows.map(x=>x.y)).size;
+    c.frs=new Set(c.rows.map(x=>x.fr));c.main=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0][0];c.peakRow=c.rows.reduce((a,b)=>b.rt>a.rt?b:a);c.peak=c.peakRow.rt;
+    const st=[];c.rows.forEach(x=>{const l=st.at(-1);if(l&&l.fr===x.fr&&x.y-l.b<=1)l.b=x.y;else st.push({fr:x.fr,a:x.y,b:x.y})});c.stints=st;
+    c.ach=new Set();c.rows.forEach(x=>{const s=x.s;if(x.p==='QB'){if(s[0]>=4000)c.ach.add('p4k');if(s[1]>=30)c.ach.add('p30')}if(x.p==='RB'&&s[0]>=1200)c.ach.add('r12');if((x.p==='WR'||x.p==='TE')){if(s[1]>=1200)c.ach.add('y12');if(s[0]>=100)c.ach.add('c100')}
+     if((x.p==='DL'&&s[0]>=10)||(x.p==='LB'&&s[1]>=10))c.ach.add('s10');if(x.p==='DB'&&s[0]>=5)c.ach.add('i5')});
+    if(c.ns>=10)c.ach.add('n10');if(c.peak>=95)c.ach.add('pk95');if(c.frs.size>=4)c.ach.add('t4');c.ach.add('pos'+c.pos);
+    c.nk=norm(c.n);C.push(c)}
+   const notable=C.filter(c=>(c.peak>=90&&c.ns>=4)||c.peak>=96);
+   D={C,notable,tf,fr:[...new Set(tf)].filter(f=>C.filter(c=>c.frs.has(f)).length>150),rows:j.rows,P,names:j.names,tn,yrs:[Math.min(...j.rows.map(r=>r[1])),Math.max(...j.rows.map(r=>r[1]))]};return D}).catch(e=>{loading=null;throw e});return loading}
+ const line=r=>{const s=r.s;return{QB:`${s[0].toLocaleString()} yds · ${s[1]} TD · ${s[2]} INT`,RB:`${s[0].toLocaleString()} rush yds · ${s[1]} TD`,WR:`${s[0]} rec · ${s[1].toLocaleString()} yds · ${s[2]} TD`,TE:`${s[0]} rec · ${s[1].toLocaleString()} yds · ${s[2]} TD`,DL:`${s[0]} sacks · ${s[1]} tkl`,LB:`${s[0]} tkl · ${s[1]} sacks`,DB:`${s[0]} INT · ${s[1]} PD`}[r.p]};
+ const yrs=c=>c.first===c.last?c.first:`${c.first}–${c.last}`;
+ /* ---------- autocomplete ---------- */
+ function ac(host,onPick,opts={}){host.innerHTML=`<div class="bkac"><input type="text" placeholder="${opts.ph||'Type a player name'}" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="bkdd"></div></div>`;
+  const inp=host.querySelector('input'),dd=host.querySelector('.bkdd');let list=[],hi=0;
+  const draw=()=>{dd.innerHTML=list.map((c,i)=>`<button data-i="${i}" class="${i===hi?'on':''}"><b>${esc(c.n)}</b><span>${c.pos} · ${yrs(c)} · ${esc(c.main)}</span></button>`).join('');dd.hidden=!list.length};
+  inp.oninput=()=>{const v=norm(inp.value);if(v.length<2){list=[];draw();return}const ex=opts.exclude||new Set();
+   list=D.C.filter(c=>!ex.has(c.id)&&(c.nk.startsWith(v)||c.nk.includes(' '+v)||(v.length>=4&&c.nk.includes(v)))).sort((a,b)=>b.peak-a.peak).slice(0,7);hi=0;draw()};
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'){hi=Math.min(hi+1,list.length-1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){hi=Math.max(hi-1,0);draw();e.preventDefault()}else if(e.key==='Enter'&&list[hi]){e.preventDefault();const c=list[hi];inp.value='';list=[];draw();onPick(c)}};
+  dd.onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=list[+b.dataset.i];inp.value='';list=[];draw();onPick(c)};
+  if(opts.focus!==false)setTimeout(()=>inp.focus(),50);return inp}
+ /* ---------- shell ---------- */
+ function frame(body,sub){$('#bkTitle').textContent=GAMES[mode].n;$('#bkMeta').textContent=sub||GAMES[mode].s;root.innerHTML=body}
+ function setHud(v,l){$('#bkHud').textContent=v;$('#bkHudL').textContent=l}
+ function dailyDone(g){return st(g).daily[today()]}
+ function intro(g,desc,extra){const s=st(g),dd=s.daily[today()];
+  frame(`<div class="bki"><p class="bklead">${desc}</p>
+   <button class="bkd" data-a="daily"><span><b>Today’s puzzle</b><span>${dd?`Done · ${dd.t}`:'Same puzzle for everyone today.'}${s.streak>1?` · ${s.streak}-day streak`:''}</span></span><i>${dd?'See it':'Play'}</i></button>
+   <button class="bkm" data-a="more">Play a random one</button>${extra||''}
+   <div class="bkk">${[[s.played,'Played'],[s.wins,'Solved'],[s.streak,'Daily streak'],[s.best||'—','Best streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>`)}
+ function finishDaily(g,won,txt){const s=st(g);s.played++;if(won)s.wins++;if(G.daily&&!s.daily[today()]){s.daily[today()]={w:won?1:0,t:txt};const y=new Date();y.setDate(y.getDate()-1);s.streak=s.daily[dKey(y)]?s.streak+1:1;s.best=Math.max(s.best,s.streak);const ks=Object.keys(s.daily).sort();if(ks.length>60)delete s.daily[ks[0]]}save(g,s)}
+ function shareTxt(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copied')).catch(()=>{})}catch(e){}}
+ /* =========== MYSTERY PLAYER =========== */
+ const M={start(daily){const R=rng(daily?hash(today()+'myst'):Math.random()*1e9);const pool=D.notable.filter(c=>c.last>=1998);G={g:'mystery',daily,t:pick(R,pool),guesses:[],done:false};this.draw()},
+  cell(c,t,k){if(k==='pos'){const v=c.pos;return[v,v===t.pos?'g':OFF.includes(v)===OFF.includes(t.pos)?'y':'']}
+   if(k==='team'){return[c.main,c.main===t.main?'g':[...c.frs].some(f=>t.frs.has(f))?'y':'']}
+   const val={first:c.first,last:c.last,ns:c.ns,peak:c.peak}[k],tv={first:t.first,last:t.last,ns:t.ns,peak:t.peak}[k],tol=k==='peak'?3:2;
+   return[val+(val===tv?'':val<tv?' ↑':' ↓'),val===tv?'g':Math.abs(val-tv)<=tol?'y':'']},
+  draw(){const t=G.t,cols=[['pos','POS'],['team','TEAM'],['first','FIRST'],['last','LAST'],['ns','YRS'],['peak','PEAK']];
+   const rows=G.guesses.map(c=>`<div class="mg"><div class="mn">${esc(c.n)}</div><div class="mc6">${cols.map(([k])=>{const[v,cl]=this.cell(c,t,k);return`<span class="${cl}"${k==='team'?` style="--tc:${tc(c.main)}"`:''}>${esc(v)}</span>`}).join('')}</div></div>`).join('');
+   const won=G.guesses.some(c=>c.id===t.id),over=won||G.guesses.length>=6;
+   frame(`<div class="myst"><div class="mhd">${cols.map(([,l])=>`<span>${l}</span>`).join('')}</div>${rows}${[...Array(Math.max(0,6-G.guesses.length))].map(()=>'<div class="mg e"><div class="mn"></div><div class="mc6">'+'<span></span>'.repeat(6)+'</div></div>').join('')}
+    ${over?this.reveal(won):`<div id="bkAc"></div><p class="bkhint">Green is a match. Yellow is close: same side of the ball, a shared team, or within a couple of years (3 points for peak rating). Arrows point toward the answer.</p>`}</div>`,`${G.daily?'Daily':'Random'} · guess ${Math.min(G.guesses.length+1,6)} of 6`);
+   setHud(`${G.guesses.length}/6`,'Guesses');
+   if(!over)ac($('#bkAc'),c=>this.guess(c),{exclude:new Set(G.guesses.map(x=>x.id))})},
+  guess(c){G.guesses.push(c);buzz(8);const won=c.id===G.t.id;if(won||G.guesses.length>=6){G.done=true;finishDaily('mystery',won,won?`${G.guesses.length}/6`:'X/6');if(won){unlock('bk_myst');if(G.guesses.length<=2)unlock('bk_myst2');buzz([20,60,20])}}this.draw()},
+  reveal(won){const t=G.t,pr=t.peakRow;return`<div class="rev ${won?'w':'l'}"><small>${won?`Got him in ${G.guesses.length}`:'The answer'}</small><b>${esc(t.n)}</b><span>${PN[t.pos]} · ${yrs(t)} · ${t.stints.map(s=>s.fr).filter((f,i,a)=>a.indexOf(f)===i).join(', ')}</span><em>Best season ${pr.y} ${esc(pr.fr)}: ${line(pr)} · rating ${pr.rt}</em></div>
+   <div class="bkrow"><button class="btn" data-a="share">Copy result</button><button class="btn pri" data-a="more">Play a random one</button></div>`},
+  share(){const t=G.t,cols=['pos','team','first','last','ns','peak'];shareTxt(`Parlor Mystery Player ${G.daily?today():''}\n`+G.guesses.map(c=>cols.map(k=>{const cl=this.cell(c,t,k)[1];return cl==='g'?'🟩':cl==='y'?'🟨':'⬛'}).join('')).join('\n'))}};
+ /* =========== NFL GRID =========== */
+ const ACH2={p4k:'4,000-yd passing season',p30:'30-TD passing season',r12:'1,200-yd rushing season',y12:'1,200-yd receiving season',c100:'100-catch season',s10:'10-sack season',i5:'5-INT season',n10:'10+ seasons',pk95:'Peak rating 95+',t4:'Played for 4+ teams',posQB:'Quarterback',posRB:'Running back',posWR:'Wide receiver',posTE:'Tight end',posDB:'Defensive back',posDL:'Pass rusher'};
+ const GR={ok(c,k){return k.startsWith('fr:')?c.frs.has(k.slice(3)):c.ach.has(k)},lab(k){return k.startsWith('fr:')?k.slice(3):ACH2[k]},
+  start(daily){const R=rng(daily?hash(today()+'grid'):Math.random()*1e9);let rows,cols,ans;
+   for(let tries=0;tries<400;tries++){rows=shuf(R,D.fr).slice(0,3).map(f=>'fr:'+f);const nTeam=1+Math.floor(R()*2);const others=shuf(R,D.fr.filter(f=>!rows.includes('fr:'+f))).slice(0,nTeam).map(f=>'fr:'+f);cols=shuf(R,others.concat(shuf(R,Object.keys(ACH2)).slice(0,3-nTeam)));
+    ans=[];let ok=true;for(const r of rows){for(const c of cols){const a=D.C.filter(p=>this.ok(p,r)&&this.ok(p,c));if(a.length<3){ok=false;break}ans.push(a.length)}if(!ok)break}if(ok)break}
+   G={g:'grid',daily,rows,cols,ans,cells:Array(9).fill(null),left:9,sel:null,done:false};this.draw()},
+  draw(){const fin=G.done;
+   frame(`<div class="grid3"><div class="gc0"></div>${G.cols.map(c=>`<div class="gh${c.startsWith('fr:')?' t':''}" style="--tc:${tc(c.slice(3))}">${esc(this.lab(c))}</div>`).join('')}
+    ${G.rows.map((r,ri)=>`<div class="gh r t" style="--tc:${tc(r.slice(3))}">${esc(this.lab(r))}</div>${G.cols.map((c,ci)=>{const i=ri*3+ci,v=G.cells[i];return`<button class="gcell${v?' f':''}${G.sel===i?' sel':''}" data-cell="${i}" ${fin||v?'disabled':''}>${v?`<b>${esc(v.n)}</b><small>${v.pos} · ${yrs(v)}</small>`:fin?`<small>${G.ans[i]} possible</small>`:''}</button>`}).join('')}`).join('')}</div>
+    ${fin?`<div class="rev ${G.cells.filter(Boolean).length===9?'w':'l'}"><small>Final</small><b>${G.cells.filter(Boolean).length} / 9</b><span>${G.cells.filter(Boolean).length===9?'Immaculate.':'Tap a blank square to see how many players fit.'}</span></div><div class="bkrow"><button class="btn" data-a="share">Copy result</button><button class="btn pri" data-a="more">New grid</button></div>`
+     :G.sel!=null?`<div class="gq"><p>${esc(this.lab(G.rows[Math.floor(G.sel/3)]))} <span>+</span> ${esc(this.lab(G.cols[G.sel%3]))}</p><div id="bkAc"></div></div>`:`<p class="bkhint">Tap a square, then name a player who fits both its row and column. Nine guesses total, and each player can be used once.</p><button class="bkm" data-a="giveup">I'm done</button>`}`,
+    `${G.daily?'Daily':'Random'} · ${G.left} guess${G.left===1?'':'es'} left`);setHud(`${G.cells.filter(Boolean).length}/9`,'Filled');
+   if(!fin&&G.sel!=null)ac($('#bkAc'),c=>this.guess(c),{exclude:new Set(G.cells.filter(Boolean).map(x=>x.id))})},
+  guess(c){const i=G.sel,r=G.rows[Math.floor(i/3)],k=G.cols[i%3];G.left--;if(this.ok(c,r)&&this.ok(c,k)){G.cells[i]=c;buzz(10);toast('Correct')}else{buzz(30);toast(`${c.n} doesn't fit`)}G.sel=null;if(!G.left||G.cells.every(Boolean))this.end();this.draw()},
+  end(){G.done=true;const n=G.cells.filter(Boolean).length;if(n===9)unlock('bk_grid');finishDaily('grid',n===9,`${n}/9`)},
+  share(){shareTxt(`Parlor NFL Grid ${G.daily?today():''} · ${G.cells.filter(Boolean).length}/9\n`+[0,1,2].map(r=>[0,1,2].map(c=>G.cells[r*3+c]?'🟩':'⬛').join('')).join('\n'))}};
+ /* =========== JOURNEYMAN =========== */
+ const J={start(daily){const R=rng(daily?hash(today()+'jour'):Math.random()*1e9);const pool=D.C.filter(c=>c.stints.length>=4&&new Set(c.stints.map(s=>s.fr)).size>=4&&c.peak>=82);G={g:'journey',daily,t:pick(R,pool),miss:[],done:false};this.draw()},
+  draw(){const t=G.t,won=G.won,over=G.done;const hints=G.miss.length;
+   frame(`<div class="jr"><div class="jst">${t.stints.map((s,i)=>`<div class="js" style="--tc:${tc(s.fr)}"><i>${i+1}</i><b>${esc(s.fr)}</b><span>${s.a===s.b?s.a:s.a+'–'+String(s.b).slice(2)}</span></div>`).join('<em>›</em>')}</div>
+    <div class="jh">${hints>=1||over?`<span>Position: <b>${PN[t.pos]}</b></span>`:'<span class="lk">Position after a miss</span>'}${hints>=2||over?`<span>Best year: <b>${t.peakRow.y} · ${line(t.peakRow)}</b></span>`:'<span class="lk">Best season after two misses</span>'}</div>
+    ${G.miss.length?`<div class="jm">${G.miss.map(c=>`<span>✕ ${esc(c.n)}</span>`).join('')}</div>`:''}
+    ${over?`<div class="rev ${won?'w':'l'}"><small>${won?(G.miss.length?`Got him on try ${G.miss.length+1}`:'First try!'):'The answer'}</small><b>${esc(t.n)}</b><span>${PN[t.pos]} · ${yrs(t)} · ${t.stints.length} stops</span></div><div class="bkrow"><button class="btn" data-a="share">Copy result</button><button class="btn pri" data-a="more">Another one</button></div>`:'<div id="bkAc"></div>'}</div>`,`${G.daily?'Daily':'Random'} · ${3-G.miss.length} guess${3-G.miss.length===1?'':'es'} left`);
+   setHud(`${3-G.miss.length}`,'Guesses left');if(!over)ac($('#bkAc'),c=>this.guess(c),{exclude:new Set(G.miss.map(x=>x.id))})},
+  guess(c){if(c.id===G.t.id||(c.n===G.t.n)){G.won=true;G.done=true;buzz([20,60,20]);if(!G.miss.length)unlock('bk_jour')}else{G.miss.push(c);buzz(30);if(G.miss.length>=3)G.done=true}if(G.done)finishDaily('journey',!!G.won,G.won?`${G.miss.length+1}/3`:'X/3');this.draw()},
+  share(){shareTxt(`Parlor Journeyman ${G.daily?today():''} · ${G.won?G.miss.length+1:'X'}/3 · ${G.t.stints.length} stops`)}};
+ /* =========== HIGHER OR LOWER =========== */
+ const H={start(){G={g:'hilo',streak:0,a:null,b:null,phase:'q'};this.next(true)},
+  seasonPick(R,cat){const pool=[];for(const c of D.C)for(const r of c.rows)if(cat.p.includes(r.p)&&cat.v(r.s,r.p)>=cat.min)pool.push({c,r,v:cat.v(r.s,r.p)});return pick(R,pool)},
+  next(fresh){const R=Math.random;const cat=pick(R,CAT);let a=this.seasonPick(R,cat),b=this.seasonPick(R,cat);let n=0;while((b.v===a.v||b.c.id===a.c.id)&&n++<20)b=this.seasonPick(R,cat);G.cat=cat;G.a=a;G.b=b;G.phase='q';this.draw()},
+  card(x,show){return`<div class="hl" style="--tc:${tc(x.r.fr)}"><small>${x.r.y} ${esc(x.r.fr)} · ${x.r.p}</small><b>${esc(x.c.n)}</b><em class="${show?'':'hid'}">${show?x.v.toLocaleString():'?'}</em><span>${esc(G.cat.l)}</span></div>`},
+  draw(){const s=st('hilo');const rv=G.phase!=='q';
+   frame(`<div class="hlw"><p class="hlq">Who had more <b>${esc(G.cat.l.toLowerCase())}</b>?</p><div class="hlp"><button class="hlb" data-hl="a" ${rv?'disabled':''}>${this.card(G.a,true)}</button><div class="vs">VS</div><button class="hlb" data-hl="b" ${rv?'disabled':''}>${this.card(G.b,rv)}</button></div>
+    ${G.phase==='right'?'<div class="rev w"><small>Correct</small><b>Streak '+G.streak+'</b></div><button class="btn pri wide" data-a="hnext">Next</button>':G.phase==='wrong'?`<div class="rev l"><small>Streak over</small><b>${G.streak}</b><span>Best ${s.best}</span></div><button class="btn pri wide" data-a="more">Play again</button>`:'<p class="bkhint">Tap the player with the bigger number. Single-season stats, 1993 on.</p>'}</div>`,`Streak ${G.streak} · best ${s.best}`);setHud(G.streak,'Streak')},
+  choose(w){const ok=w==='a'?G.a.v>G.b.v:G.b.v>G.a.v;if(ok){G.streak++;G.phase='right';buzz(10);if(G.streak>=10)unlock('bk_hilo')}else{G.phase='wrong';buzz(30);const s=st('hilo');s.played++;s.best=Math.max(s.best,G.streak);s.wins+=G.streak;save('hilo',s)}this.draw()}};
+ /* =========== STAT MATCH =========== */
+ const S={start(daily){const R=rng(daily?hash(today()+'match'):Math.random()*1e9);const cat=pick(R,CAT.filter(c=>c.k!=='rt'&&c.k!=='td'));const pool=[];
+   for(const c of D.C)for(const r of c.rows)if(cat.p.includes(r.p)&&cat.v(r.s,r.p)>=cat.min&&c.peak>=85)pool.push({c,r});
+   const chosen=[];const used=new Set(),vals=new Set();for(const x of shuf(R,pool)){const key=line(x.r);if(used.has(x.c.id)||vals.has(key))continue;used.add(x.c.id);vals.add(key);chosen.push(x);if(chosen.length===5)break}
+   G={g:'statmatch',daily,cat,ps:chosen,order:shuf(R,[0,1,2,3,4]),pair:{},sel:null,done:false};this.draw()},
+  draw(){const fin=G.done;const used=new Set(Object.values(G.pair));const right=fin?G.ps.filter((_,i)=>G.pair[i]===i).length:0;
+   frame(`<div class="sm"><p class="hlq">${esc(G.cat.p.map(p=>PN[p]).join(' / '))} seasons · tap a player, then his stat line</p><div class="smc">
+    <div class="smn">${G.ps.map((x,i)=>{const pr=G.pair[i];const ok=fin&&pr===i;return`<button class="smp${G.sel===i?' sel':''}${pr!=null?' pr':''}${fin?(ok?' ok':' no'):''}" data-sp="${i}" ${fin?'disabled':''} style="--tc:${tc(x.r.fr)}"><b>${esc(x.c.n)}</b><small>${x.r.y} ${esc(x.r.fr)}</small>${pr!=null&&!fin?`<i>${'ABCDE'[G.order.indexOf(pr)]}</i>`:''}</button>`}).join('')}</div>
+    <div class="sml">${G.order.map((j,k)=>{const x=G.ps[j];const tk=used.has(j);return`<button class="sms${tk?' tk':''}" data-sl="${j}" ${fin?'disabled':''}><i>${'ABCDE'[k]}</i><span>${line(x.r)}</span>${fin?`<small>${esc(x.c.n.split(' ').slice(-1)[0])}</small>`:''}</button>`}).join('')}</div></div>
+    ${fin?`<div class="rev ${right===5?'w':'l'}"><small>Result</small><b>${right} / 5</b></div><div class="bkrow"><button class="btn" data-a="share">Copy result</button><button class="btn pri" data-a="more">Another set</button></div>`:`<button class="btn pri wide" data-a="smgo" ${Object.keys(G.pair).length<5?'disabled':''}>Lock it in</button>`}</div>`,`${G.daily?'Daily':'Random'} · ${G.cat.l}`);setHud(fin?`${right}/5`:`${Object.keys(G.pair).length}/5`,fin?'Right':'Matched')},
+  tapP(i){G.sel=i;this.draw()},
+  tapL(j){if(G.sel==null){const owner=Object.keys(G.pair).find(k=>G.pair[k]===j);if(owner!=null){delete G.pair[owner];this.draw()}return}for(const k in G.pair)if(G.pair[k]===j)delete G.pair[k];G.pair[G.sel]=j;G.sel=null;const nx=G.ps.findIndex((_,i)=>G.pair[i]==null);if(nx>=0)G.sel=nx;buzz(6);this.draw()},
+  go(){G.done=true;const right=G.ps.filter((_,i)=>G.pair[i]===i).length;if(right===5){unlock('bk_match');buzz([20,60,20])}finishDaily('statmatch',right===5,`${right}/5`);this.draw()},
+  share(){shareTxt(`Parlor Stat Match ${G.daily?today():''} · ${G.ps.filter((_,i)=>G.pair[i]===i).length}/5 · ${G.cat.l}\n`+G.ps.map((_,i)=>G.pair[i]===i?'🟩':'🟥').join(''))}};
+ /* =========== REEL RUSH =========== */
+ const RR={start(){G={g:'reelrush',score:0,strikes:0,q:null,phase:'spin',last:null};this.spin()},
+  spin(){const R=Math.random;let q=null;for(let i=0;i<200&&!q;i++){const cat=pick(R,CAT),y=D.yrs[0]+Math.floor(R()*(D.yrs[1]-D.yrs[0]+1)),f=pick(R,D.fr);
+    const cand=[];for(const c of D.C)for(const r of c.rows)if(r.y===y&&r.fr===f&&cat.p.includes(r.p))cand.push({c,r,v:cat.v(r.s,r.p)});cand.sort((a,b)=>b.v-a.v);
+    if(cand.length&&cand[0].v>=cat.min*.6&&(!cand[1]||cand[0].v>cand[1].v))q={cat,y,f,ans:cand[0],cand}}
+   G.q=q;G.phase='spinning';this.draw();let k=0;const iv=setInterval(()=>{const a=root.querySelectorAll('.rrv');if(!a.length){clearInterval(iv);return}a[0].textContent=D.yrs[0]+Math.floor(Math.random()*(D.yrs[1]-D.yrs[0]+1));a[1].textContent=pick(Math.random,D.fr);a[2].textContent=pick(Math.random,CAT).l;if(++k>12){clearInterval(iv);G.phase='ask';this.draw()}},70)},
+  draw(){const q=G.q;const sp=G.phase==='spinning';const s=st('reelrush');
+   frame(`<div class="rr"><div class="rrm">${[['SEASON',q.y],['TEAM',q.f],['STAT',q.cat.l]].map(([l,v])=>`<div class="rrc${sp?' spin':''}"><small>${l}</small><div class="rrv">${esc(v)}</div></div>`).join('')}</div>
+    <div class="rrs">${[0,1,2].map(i=>`<i class="${i<G.strikes?'x':''}">✕</i>`).join('')}<b>Score ${G.score}</b></div>
+    ${G.last?`<div class="rev ${G.last.ok?'w':'l'}"><small>${G.last.ok?'Correct':'Not quite'}</small><b>${esc(G.last.a.c.n)}</b><span>${G.last.a.r.y} ${esc(G.last.a.r.fr)}: ${esc(G.last.cat.l)} ${G.last.a.v.toLocaleString()}</span></div>`:''}
+    ${G.phase==='over'?`<div class="rev l"><small>Three strikes</small><b>Final score ${G.score}</b><span>Best ${s.best}</span></div><button class="btn pri wide" data-a="more">Play again</button>`:sp?'':`<p class="hlq">Who led the ${q.y} ${esc(q.f)} in <b>${esc(q.cat.l.toLowerCase())}</b>?</p><div id="bkAc"></div><button class="bkm" data-a="rrskip">Pass (counts as a strike)</button>`}</div>`,`Score ${G.score} · best ${s.best}`);setHud(G.score,'Score');
+   if(G.phase==='ask')ac($('#bkAc'),c=>this.guess(c))},
+  guess(c){const q=G.q,ok=c.id===q.ans.c.id||c.n===q.ans.c.n;G.last={ok,a:q.ans,cat:q.cat};if(ok){G.score++;buzz(10);if(G.score>=10)unlock('bk_reel')}else{G.strikes++;buzz(30)}
+   if(G.strikes>=3){G.phase='over';const s=st('reelrush');s.played++;s.best=Math.max(s.best,G.score);s.wins+=G.score;save('reelrush',s);this.draw()}else this.spin()}};
+ /* ---------- routing ---------- */
+ const IMPL={mystery:M,grid:GR,journey:J,hilo:H,statmatch:S,reelrush:RR};
+ const DESC={mystery:'Guess the NFL player in six tries. Each guess shows how close you are on position, team, first and last season, years played and peak rating.',grid:'Nine squares. Each one needs a player who fits both his row and his column: two teams, or a team and a career feat.',journey:'You get every stop of his career, in order. Name the player in three guesses.',statmatch:'Five players, five stat lines from one season each. Match them up.'};
+ function home(){G=null;if(mode==='hilo'||mode==='reelrush'){const s=st(mode);frame(`<div class="bki"><p class="bklead">${mode==='hilo'?'Two players, one single-season stat. Pick who had more and keep the streak alive.':'Three reels pick a season, a team and a stat. Name the team leader. Three misses and you’re out.'}</p><button class="bkd" data-a="more"><span><b>Play</b><span>Best ${mode==='hilo'?'streak':'score'} ${s.best}</span></span><i>Go</i></button><div class="bkk">${[[s.played,'Games'],[s.best,'Best'],[s.played?Math.round(s.wins/s.played*10)/10:'—','Average']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>`);setHud(s.best,'Best');return}
+  intro(mode,DESC[mode]);const s=st(mode);setHud(s.streak,'Streak')}
+ function onClick(e){const b=e.target.closest('button');if(!b||b.disabled)return;const I=IMPL[mode];
+  if(b.dataset.cell){G.sel=+b.dataset.cell;GR.draw();return}if(b.dataset.hl)return H.choose(b.dataset.hl);if(b.dataset.sp)return S.tapP(+b.dataset.sp);if(b.dataset.sl)return S.tapL(+b.dataset.sl);
+  const a=b.dataset.a;if(a==='daily'){const dd=dailyDone(mode);if(dd&&!G){toast(`Today: ${dd.t}. Here’s a random one.`);I.start(false)}else I.start(true)}else if(a==='more')I.start(false);else if(a==='share')I.share&&I.share();
+  else if(a==='giveup')sheet('<h3>Finish this grid?</h3><p>Unfilled squares count as misses.</p>',[{label:'Finish',pri:true,fn:()=>{GR.end();GR.draw()}},{label:'Keep going'}]);
+  else if(a==='hnext')H.next();else if(a==='smgo')S.go();else if(a==='rrskip')RR.guess({id:'-',n:'-'})}
+ function build(){root=$('#bkRoot');root.addEventListener('click',onClick);$('#bkMenu').onclick=()=>{if(G&&!G.done&&G.phase!=='over'&&G.phase!=='wrong')sheet(`<h3>${GAMES[mode].n}</h3><p>Leave this one and go back to the start screen?</p>`,[{label:'Back to start',pri:true,fn:home},{label:'Keep playing'}]);else home()};built=true}
+ for(const g in GAMES)RESET[GAMES[g].n]=()=>{store.del('bk:'+g)};
+ return{GAMES,async show(m){if(!built)build();mode=m;G=null;frame('<p class="bklead">Loading 30+ years of NFL seasons…</p>');setHud('','');try{await load()}catch(e){frame('<p class="bklead">Couldn’t load the player data. Check your connection and try again.</p>');return}if(mode===m)home()},
+  stats:g=>st(g)}
+})();
+
 /* ================= HOME ================= */
 const LIVE=[
  {id:'solitaire',name:'Solitaire',sub:'Klondike · every deal winnable · untimed',c:'#0f4d46',art:[[0,-14,-12],[39,4,0],[50,22,12]],stat:()=>{const S=Sol.stats();return Sol.inProgress()?'Game in progress':S.best?'Best '+S.best:'Play your first deal'}},
@@ -2524,6 +2770,13 @@ const LIVE=[
  {id:'blocks',name:'Blockfall',sub:'Falling blocks · Marathon, Sprint, Ultra',c:'#24356e',html:'<div style="position:absolute;right:4px;top:40px;display:grid;grid-template-columns:repeat(6,15px);gap:2px">'+['...T..','..TTT.','......','I.SS.O','IZSSJO','IZZJJO'].join('').split('').map(c=>`<span style="width:15px;height:15px;border-radius:4px;background:${c==='.'?'transparent':Blocks.COL[c]};box-shadow:${c==='.'?'none':'inset 0 2px 0 rgba(255,255,255,.3)'}"></span>`).join('')+'</div>',stat:()=>{const S=Blocks.stats();return S.best.marathon!=null?'Best '+S.best.marathon.toLocaleString('en-US'):S.best.sprint!=null?'Sprint '+Blocks.fmtT(S.best.sprint):'Stack, spin, clear'}},
  {id:'snake',name:'Snake',sub:'Retro arcade · nine speeds',c:'#4a5d27',html:'<div style="position:absolute;right:14px;top:34px;width:132px;height:110px;background:#aac46e;border-radius:8px;box-shadow:inset 0 0 0 6px #1c2213;display:grid;grid-template-columns:repeat(11,1fr);padding:10px;gap:2px">'+'00000000000011111000000000010000000000010000110001111000000000000000000000000000000000000000'.split('').slice(0,77).map((c,i)=>`<span style="background:${c==='1'||i===40?'#1e2a12':'rgba(30,42,18,.1)'}"></span>`).join('')+'</div>',stat:()=>{const S=Snake.stats();const b=Math.max(0,...Object.values(S.best));return b?'Best '+b:'Eat, grow, survive'}},
  {id:'pop',name:'Bubble Pop',sub:'Aim, match three, drop the rest',c:'#5b2a7a',html:'<div style="position:absolute;right:10px;top:30px;width:150px;height:120px">'+[[0,0,0],[30,0,1],[60,0,2],[90,0,0],[120,0,3],[15,26,1],[45,26,1],[75,26,4],[105,26,2],[30,52,3],[60,52,4],[60,96,0]].map(([x,y,c])=>`<span style="position:absolute;left:${x}px;top:${y}px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,${Pop.PAL[c][0]} 20%,${Pop.PAL[c][1]})"></span>`).join('')+'</div>',stat:()=>{const S=Pop.stats();return S.best?'Best '+S.best.toLocaleString('en-US'):'Pop and drop'}},
+
+ {id:'mystery',name:'Mystery Player',sub:'Guess the NFL player in six tries',c:'#2a2470',html:'<div style="position:absolute;right:14px;top:30px;display:grid;grid-template-columns:repeat(4,26px);gap:4px">'+'gyxggxyyggxg'.split('').map(c=>`<span style="height:26px;border-radius:6px;background:${c==='g'?'#2e9b5a':c==='y'?'#c99a24':'rgba(255,255,255,.12)'}"></span>`).join('')+'</div>',stat:()=>{const s=Ball.stats('mystery');return s.daily[dKey(new Date())]?'Today: '+s.daily[dKey(new Date())].t:'Daily puzzle ready'}},
+ {id:'grid',name:'NFL Grid',sub:'Nine squares, two clues each',c:'#1f3566',html:'<div style="position:absolute;right:14px;top:28px;display:grid;grid-template-columns:repeat(3,30px);gap:4px">'+[1,1,0,1,0,1,0,1,1].map(f=>`<span style="height:30px;border-radius:7px;${f?'background:rgba(76,208,122,.5);border:1.5px solid #4cd07a':'border:1.5px dashed rgba(255,255,255,.3)'}"></span>`).join('')+'</div>',stat:()=>{const s=Ball.stats('grid');return s.daily[dKey(new Date())]?'Today: '+s.daily[dKey(new Date())].t:'Daily grid ready'}},
+ {id:'journey',name:'Journeyman',sub:'Every team he played for. Name him.',c:'#3a2560',html:'<div style="position:absolute;right:10px;top:40px;display:flex;gap:4px;align-items:center">'+['#97233f','#0080c6','#004c54','#4f2683'].map((c,i)=>`${i?'<b style="opacity:.5">›</b>':''}<span style="width:26px;height:34px;border-radius:7px;background:${c}"></span>`).join('')+'</div>',stat:()=>{const s=Ball.stats('journey');return s.daily[dKey(new Date())]?'Today: '+s.daily[dKey(new Date())].t:'Daily puzzle ready'}},
+ {id:'hilo',name:'Higher or Lower',sub:'Two players, one stat. Who had more?',c:'#4a2350',html:'<div style="position:absolute;right:18px;top:30px;font:700 46px/1 Fraunces,serif;color:#ffd27a;line-height:.9">▲<br><span style="color:#ff8c7a">▼</span></div>',stat:()=>{const s=Ball.stats('hilo');return s.best?'Best streak '+s.best:'Start a streak'}},
+ {id:'statmatch',name:'Stat Match',sub:'Five players, five stat lines',c:'#203f52',html:'<div style="position:absolute;right:12px;top:34px;display:grid;gap:5px">'+[70,90,56,80].map(w=>`<span style="display:block;width:${w}px;height:12px;border-radius:6px;background:rgba(255,255,255,.22)"></span>`).join('')+'</div>',stat:()=>{const s=Ball.stats('statmatch');return s.daily[dKey(new Date())]?'Today: '+s.daily[dKey(new Date())].t:'Daily set ready'}},
+ {id:'reelrush',name:'Reel Rush',sub:'Season, team, stat. Name the leader.',c:'#51301c',html:'<div style="position:absolute;right:10px;top:38px;display:flex;gap:4px">'+['2007','NE','TD'].map(t=>`<span style="padding:10px 7px;border-radius:8px;background:rgba(0,0,0,.35);font:700 14px Oswald,sans-serif;color:#ffd27a">${t}</span>`).join('')+'</div>',stat:()=>{const s=Ball.stats('reelrush');return s.best?'Best score '+s.best:'Three strikes and out'}},
  {id:'hearts',name:'Hearts',sub:'Three rivals, lowest score wins',c:'#4a1c52',art:[[11,-14,-12],[13,4,0],[40,22,12]],stat:()=>{const g=Hearts.game(),S=Hearts.stats();return g&&g.phase!=='over'&&g.round>0?'In progress · you '+g.scores[0]:S.wins?S.wins+' win'+(S.wins>1?'s':''):'Deal a game'}},
 ];
 const SOON=[
@@ -2560,15 +2813,17 @@ function records(){const S=Sol.stats(),B=BJ.stats(),bs=BJ.state(),A=store.get('a
  <div class="top">${B.top.marathon.length?B.top.marathon.slice(0,5).map((x,i)=>`<div><em>#${i+1}</em><strong>${x.s.toLocaleString('en-US')}</strong><small>Level ${x.lv} · ${x.l} lines · ${fmtDate(x.d)}</small></div>`).join(''):'<p class="empty">Play a Marathon game to post a score.</p>'}</div></section>`})()}
  ${(()=>{const N=Snake.stats(),B=Pop.stats();const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;const nb=Math.max(0,...Object.values(N.best));return`<section class="rsec" style="--c:${GCOL.Snake}"><h3><i></i>Snake</h3><div class="kpis">${k(nb||'—','Best score')}${k(N.long||'—','Longest snake')}${k(N.games,'Games')}${k(N.apples,'Apples eaten')}</div></section>
  <section class="rsec" style="--c:${GCOL['Bubble Pop']}"><h3><i></i>Bubble Pop</h3><div class="kpis">${k(B.best?B.best.toLocaleString('en-US'):'—','Best score')}${k(B.bestLv||'—','Best level')}${k(B.games,'Games')}${k(B.popped.toLocaleString('en-US'),'Popped')}${k(B.dropped.toLocaleString('en-US'),'Dropped')}</div></section>`})()}
+ ${(()=>{const g=['mystery','grid','journey','statmatch'],k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;const S=x=>Ball.stats(x);return`<section class="rsec" style="--c:${GCOL['Ball knower']}"><h3><i></i>Ball knower</h3><div class="kpis">${g.map(x=>k(`${S(x).wins}/${S(x).played}`,Ball.GAMES[x].n+' solved')).join('')}${k(S('hilo').best||'—','Higher or Lower best')}${k(S('reelrush').best||'—','Reel Rush best')}${k(Math.max(...g.map(x=>S(x).best||0))||'—','Best daily streak')}</div></section>`})()}
  <section class="rsec"><h3>Achievements</h3><div class="achs">${Object.keys(GCOL).map(achs).join('')}</div></section>
  <section class="rsec"><h3>Start from scratch</h3><div class="resets">${Object.keys(RESET).map(g=>`<button class="recbtn" data-reset="${g}">Reset ${g}</button>`).join('')}</div></section>
  <p style="color:var(--mute);font-size:13px;font-weight:600">Solitaire scoring: +10 to foundation, +5 waste to tableau, +5 card turned, −15 foundation back to tableau, −100 deck recycle, −10 per undo. R = recycles, U = undos.</p>`}
 
 /* ================= ROUTER ================= */
-function route(){const r=location.hash.slice(1);const v=['solitaire','blackjack','holdem','hearts','word','trader','crossword','season','blocks','snake','pop','records'].includes(r)?r:'home';
+const BKR=['mystery','grid','journey','hilo','statmatch','reelrush'];
+function route(){const r=location.hash.slice(1);const v=BKR.includes(r)?'ball':['solitaire','blackjack','holdem','hearts','word','trader','crossword','season','blocks','snake','pop','records'].includes(r)?r:'home';
  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==v);closeSheet();
- const tc={home:'#111214',records:'#111214',solitaire:'#0f4d46',blackjack:'#5a1626',holdem:'#1b3d60',hearts:'#4a1c52',word:'#17191d',trader:'#141414',crossword:'#f3efe6',season:'#0e0e1a',blocks:'#0e1320',snake:'#2b331f',pop:'#130b22'}[v];document.querySelector('meta[name=theme-color]').content=tc;document.body.style.background=tc;
- if(v==='home')home();else if(v==='records')records();else if(v==='solitaire')Sol.show();else if(v==='holdem')Poker.show();else if(v==='hearts')Hearts.show();else if(v==='word')Word.show();else if(v==='trader')Trader.show();else if(v==='crossword')XW.show();else if(v==='season')Season.show();else if(v==='blocks')Blocks.show();else if(v==='snake')Snake.show();else if(v==='pop')Pop.show();else BJ.show();window.scrollTo(0,0)}
+ const tc={home:'#111214',records:'#111214',solitaire:'#0f4d46',blackjack:'#5a1626',holdem:'#1b3d60',hearts:'#4a1c52',word:'#17191d',trader:'#141414',crossword:'#f3efe6',season:'#0e0e1a',blocks:'#0e1320',snake:'#2b331f',pop:'#130b22',ball:'#0e0e1a'}[v];document.querySelector('meta[name=theme-color]').content=tc;document.body.style.background=tc;
+ if(v==='home')home();else if(v==='records')records();else if(v==='solitaire')Sol.show();else if(v==='holdem')Poker.show();else if(v==='hearts')Hearts.show();else if(v==='word')Word.show();else if(v==='trader')Trader.show();else if(v==='crossword')XW.show();else if(v==='season')Season.show();else if(v==='blocks')Blocks.show();else if(v==='snake')Snake.show();else if(v==='pop')Pop.show();else if(v==='ball')Ball.show(r);else BJ.show();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 if(Sync.conf()&&Sync.hosted()){Promise.race([Sync.run(),new Promise(r=>setTimeout(()=>r(false),2500))]).then(()=>route())}else route();
 document.addEventListener('visibilitychange',()=>{if(!Sync.conf())return;if(document.visibilityState==='hidden')Sync.run({keepalive:true});else Sync.run().then(ch=>{if(ch){toast('Synced from another device');setTimeout(()=>location.reload(),600)}})});
